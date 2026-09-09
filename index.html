@@ -1,0 +1,2944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c8102e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bahasa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Bahasa Trainer</title>
+<style>
+:root{
+  --bg:#f5f7f9; --panel:#fff; --panel2:#eef1f5; --text:#131820; --muted:#5c6675;
+  --line:#e1e6ec; --accent:#c8102e; --accent-soft:#fdeaed; --teal:#0f766e;
+  --good:#15803d; --good-soft:#e7f6ec; --bad:#b42318; --bad-soft:#fdecea; --warn:#b45309;
+  --r:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 10px 28px rgba(16,24,40,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1d242e; --text:#e6edf3; --muted:#95a1b0;
+    --line:#272f3a; --accent:#ff7089; --accent-soft:#2a1a21; --teal:#2dd4bf;
+    --good:#4ade80; --good-soft:#12251a; --bad:#f87171; --bad-soft:#2a1618; --warn:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); min-height:100vh;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+
+/* ---------- shell ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--panel);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 20px;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em}
+.brand .logo{font-size:20px;line-height:1}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+.tab{
+  background:none;border:0;padding:7px 13px;border-radius:9px;color:var(--muted);
+  font-weight:550;font-size:14px;transition:.15s;
+}
+.tab:hover{background:var(--panel2);color:var(--text)}
+.tab.active{background:var(--accent);color:#fff}
+.tab .badge{
+  display:inline-block;margin-left:6px;min-width:19px;padding:0 5px;border-radius:20px;
+  background:var(--accent);color:#fff;font-size:11px;font-weight:700;text-align:center
+}
+.tab.active .badge{background:rgba(255,255,255,.28)}
+main{max-width:940px;margin:0 auto;padding:26px 20px 90px}
+.view{animation:in .18s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:30px 0 12px;letter-spacing:-.01em}
+h3{font-size:14px;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 160px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  padding:9px 15px;border-radius:10px;font-weight:550;transition:.15s
+}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{padding:14px 26px;font-size:16px;border-radius:12px}
+.btn.ghost{background:none}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.icon{padding:6px 9px;border-radius:8px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- stats ---------- */
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.stat .v{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.hot .v{color:var(--accent)}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  font-weight:650;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.id-word{font-weight:600}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:650;
+  background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ghost{background:var(--panel2);color:var(--muted)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* ---------- forms ---------- */
+label.field{display:block;margin-bottom:12px}
+label.field span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);outline:none;transition:.15s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:8px;font-size:14px}
+.check input{width:auto}
+
+/* ---------- practice ---------- */
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bar{flex:1;height:7px;border-radius:20px;background:var(--panel2);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:20px;transition:width .3s}
+.progtext{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.qcard{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;
+  box-shadow:var(--shadow);min-height:340px;display:flex;flex-direction:column
+}
+.cardmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.ask{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:8px}
+.prompt{font-size:32px;font-weight:680;letter-spacing:-.025em;line-height:1.2}
+.prompt.sentence{font-size:23px;font-weight:600;line-height:1.45}
+.prompt .blank{color:var(--accent);letter-spacing:.05em}
+.sub{color:var(--muted);margin-top:8px;font-size:14.5px}
+.answers{margin-top:auto;padding-top:24px}
+
+.opts{display:grid;gap:9px}
+.opt{
+  display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+  border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px 15px;
+  font-size:16px;font-weight:500;transition:.12s;color:var(--text)
+}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt .num{
+  flex:0 0 22px;height:22px;border-radius:6px;background:var(--panel2);color:var(--muted);
+  font-size:12px;font-weight:700;display:grid;place-items:center
+}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default;opacity:1}
+
+.typewrap{display:flex;gap:9px}
+.typewrap input{font-size:19px;padding:13px 15px}
+.feedback{margin-top:18px;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel2)}
+.feedback.ok{border-color:var(--good);background:var(--good-soft)}
+.feedback.no{border-color:var(--bad);background:var(--bad-soft)}
+.feedback .verdict{font-weight:700;margin-bottom:4px}
+.feedback .verdict.ok{color:var(--good)}
+.feedback .verdict.no{color:var(--bad)}
+.reveal{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.example{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.example b{color:var(--text);font-weight:600}
+
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+@media(max-width:520px){.grades{grid-template-columns:repeat(2,1fr)}}
+.grade{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;transition:.12s;color:var(--text)}
+.grade:hover{background:var(--panel2)}
+.grade b{font-size:14px;font-weight:650}
+.grade i{font-style:normal;font-size:11px;color:var(--muted)}
+.grade.suggest{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.grade[data-q="0"] b{color:var(--bad)}
+.grade[data-q="3"] b{color:var(--good)}
+.next{width:100%;margin-top:18px}
+.overridelbl{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);font-weight:650;margin:18px 0 -6px}
+.rowtoggle{padding:6px 9px;border-radius:8px;font-size:13px;font-weight:700;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);transition:.13s}
+.rowtoggle:hover{border-color:var(--good);color:var(--good)}
+.rowtoggle.on{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+tr.knownrow .id-word{color:var(--muted);font-weight:500}
+.knowbtn{width:100%;margin-top:12px;font-size:13px;color:var(--muted);font-weight:500}
+.knowbtn:hover{color:var(--good);border-color:var(--good)}
+.hintbar{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+  padding:1px 6px;font:inherit;font-size:11.5px;font-weight:600}
+.speak{background:none;border:0;color:var(--muted);font-size:17px;padding:2px 6px;border-radius:7px}
+.speak:hover{background:var(--panel2);color:var(--accent)}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .big{font-size:44px;margin-bottom:10px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 13px;font-size:13.5px;font-weight:550;color:var(--text)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.days{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:6px}
+.day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.day .col{width:100%;background:var(--accent);border-radius:5px 5px 2px 2px;min-height:2px;transition:.3s}
+.day .col.zero{background:var(--panel2)}
+.day .lbl{font-size:10.5px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);background:var(--panel2);border-radius:10px;padding:11px 13px;margin-top:12px}
+
+/* ---------- grammar ---------- */
+.lessons{display:grid;gap:10px}
+.lesson{display:flex;gap:14px;align-items:center;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;
+  box-shadow:var(--shadow);transition:.13s;color:var(--text)}
+.lesson:hover{border-color:var(--accent)}
+.lesson .no{flex:0 0 34px;height:34px;border-radius:10px;background:var(--panel2);color:var(--muted);
+  display:grid;place-items:center;font-weight:700;font-size:13px}
+.lesson .ttl{flex:1;min-width:0}
+.lesson .ttl b{display:block;font-weight:650;letter-spacing:-.01em}
+.lesson .ttl span{font-size:12.5px;color:var(--muted)}
+.lesson .prog{flex:0 0 54px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson.done .no{background:var(--good-soft);color:var(--good)}
+.lgroup{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  font-weight:650;margin:24px 0 9px}
+.lgroup:first-child{margin-top:0}
+
+.prose{line-height:1.65}
+.prose p{margin:0 0 11px}
+.prose p:last-child{margin-bottom:0}
+.prose h4{margin:20px 0 7px;font-size:14.5px;letter-spacing:-.01em}
+.prose ul{margin:0 0 12px;padding-left:20px}
+.prose li{margin-bottom:5px}
+.prose b{color:var(--accent);font-weight:650}
+.prose i{color:var(--muted);font-style:italic}
+.prose table{margin:4px 0 14px;font-size:13.5px}
+.prose td{padding:6px 10px}
+.prose td:first-child{font-weight:650;color:var(--accent);white-space:nowrap;width:1%}
+
+.exrow{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.exrow:first-child{padding-top:0}
+.exrow:last-child{border-bottom:0;padding-bottom:0}
+.exrow .idn{flex:1 1 50%;font-weight:600}
+.exrow .eng{flex:1 1 50%;color:var(--muted);font-size:14px}
+@media(max-width:560px){.exrow{flex-direction:column;gap:2px}}
+
+.tokens{display:flex;gap:7px;flex-wrap:wrap}
+.tok{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 13px;
+  font-size:16px;font-weight:550;color:var(--text);transition:.12s}
+.tok:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tok.used{opacity:.25;pointer-events:none}
+.slot{min-height:54px;border:1.5px dashed var(--line);border-radius:11px;padding:8px;
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.slot:empty::before{content:attr(data-ph);color:var(--muted);font-size:13.5px;padding:0 5px}
+.slot .tok{background:var(--accent-soft);border-color:var(--accent)}
+.prompt .gap{display:inline-block;min-width:80px;border-bottom:2.5px solid var(--accent);
+  color:var(--accent);text-align:center;font-weight:700}
+
+/* ---------- learn-before-drill ---------- */
+.chips.off{opacity:.38;pointer-events:none;filter:grayscale(1)}
+.lesson.unread .no{background:var(--panel2);color:var(--muted);border:1px dashed var(--line)}
+.lesson.unread .ttl b{color:var(--muted);font-weight:600}
+.lesson .ttl span.todo{color:var(--accent);font-weight:600}
+.learnbox{border-color:var(--accent)}
+.learnbox.done{border-color:var(--line)}
+.readmark{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--good)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">&#127470;&#127465;</span><span>Bahasa Trainer</span></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="home">Home</button>
+    <button class="tab" data-view="practice">Practice<span class="badge hidden" id="tabDue">0</span></button>
+    <button class="tab" data-view="grammar">Grammar<span class="badge hidden" id="tabGDue">0</span></button>
+    <button class="tab" data-view="words">Words</button>
+    <button class="tab" data-view="add">Add</button>
+    <button class="tab" data-view="stats">Stats</button>
+    <button class="tab" data-view="data">Data</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="view" id="view-home">
+  <h1>Selamat belajar!</h1>
+  <p class="lede">Indonesian vocabulary, spaced repetition, four practice modes.</p>
+
+  <div class="statgrid">
+    <div class="stat hot"><div class="k">Due now</div><div class="v" id="sDue">0</div></div>
+    <div class="stat"><div class="k">New waiting</div><div class="v" id="sNew">0</div></div>
+    <div class="stat"><div class="k">Grammar due</div><div class="v" id="sGDue">0</div></div>
+    <div class="stat"><div class="k">Words total</div><div class="v" id="sTotal">0</div></div>
+    <div class="stat"><div class="k">Day streak</div><div class="v" id="sStreak">0</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h3 style="margin:0">Start a session</h3>
+        <div class="small muted" id="sessionBlurb">&nbsp;</div>
+      </div>
+      <button class="btn primary big" id="btnStart">Start &rarr;</button>
+    </div>
+
+    <h3 style="margin-top:22px">What to practise</h3>
+    <div class="chips" id="scopeChips">
+      <button class="chip on" data-scope="both">Words + grammar</button>
+      <button class="chip" data-scope="vocab">Words only</button>
+      <button class="chip" data-scope="grammar">Grammar only</button>
+    </div>
+
+    <h3 style="margin-top:22px" id="modeHead">Practice mode</h3>
+    <div class="chips" id="modeChips">
+      <button class="chip on" data-mode="mixed">Mixed (adaptive)</button>
+      <button class="chip" data-mode="flash">Flashcards</button>
+      <button class="chip" data-mode="choice">Multiple choice</button>
+      <button class="chip" data-mode="type">Typing</button>
+      <button class="chip" data-mode="cloze">Sentence gap</button>
+      <button class="chip" data-mode="order">Build the sentence</button>
+    </div>
+    <div class="note" id="modeNote"></div>
+
+    <h3 style="margin-top:22px">Decks in this session</h3>
+    <div class="chips" id="deckChips"></div>
+
+    <div class="grid2" style="margin-top:22px">
+      <label class="field"><span>Cards per session</span>
+        <input type="number" id="setSize" min="5" max="200" step="5"></label>
+      <label class="field"><span>New words per session</span>
+        <input type="number" id="setNew" min="0" max="50" step="1"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="setTts"> Speak Indonesian out loud (browser voice)</label>
+  </div>
+
+  <h2>Decks</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Deck</th><th>Words</th><th>New</th><th>Due</th><th>Learning</th><th>Solid</th><th>Accuracy</th></tr></thead>
+      <tbody id="deckRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<section class="view hidden" id="view-practice">
+  <div id="sessNone" class="empty hidden">
+    <div class="big">&#127793;</div>
+    <h3>Nothing due right now</h3>
+    <p class="small">Come back later, or practise ahead anyway.</p>
+    <p class="small" id="sessNoneWhy"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn primary hidden" id="btnGoLearn">Read the next lesson</button>
+      <button class="btn" id="btnForce">Practise ahead</button>
+    </div>
+  </div>
+
+  <div id="sessRun" class="hidden">
+    <div class="progress">
+      <div class="bar"><span id="progBar" style="width:0%"></span></div>
+      <div class="progtext" id="progText">0 / 0</div>
+      <button class="btn icon" id="btnQuit" title="End session">End</button>
+    </div>
+    <div class="qcard" id="qcard"></div>
+    <div class="hintbar" id="hintBar"></div>
+  </div>
+
+  <div id="sessDone" class="hidden">
+    <div class="empty">
+      <div class="big">&#10003;</div>
+      <h1 style="margin:0">Session done</h1>
+      <p class="lede" id="doneLine"></p>
+    </div>
+    <div id="doneTrouble"></div>
+    <div class="row" style="justify-content:center;margin-top:24px">
+      <button class="btn primary" id="btnAgain">Another session</button>
+      <button class="btn" data-goto="home">Back home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORDS ============ -->
+<section class="view hidden" id="view-words">
+  <h1>Words</h1>
+  <p class="lede">Everything in your collection. Click a row to edit it.</p>
+  <div class="panel" style="margin-bottom:16px">
+    <div class="row">
+      <input type="text" id="q" class="grow" placeholder="Search Indonesian or English...">
+      <select id="fDeck" style="width:auto"><option value="">All decks</option></select>
+      <select id="fState" style="width:auto">
+        <option value="">Any status</option>
+        <option value="new">New</option>
+        <option value="learning">Learning</option>
+        <option value="review">In review</option>
+        <option value="known">Solid (21d+)</option>
+        <option value="marked">Marked as known</option>
+        <option value="due">Due now</option>
+        <option value="hard">Trouble words</option>
+      </select>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Indonesian</th><th>English</th><th>Deck</th><th>Status</th><th>Next due</th><th>Score</th><th></th></tr></thead>
+      <tbody id="wordRows"></tbody>
+    </table>
+  </div>
+  <p class="small muted" id="wordCount" style="margin-top:10px"></p>
+</section>
+
+<!-- ============ ADD ============ -->
+<section class="view hidden" id="view-add">
+  <h1 id="addTitle">Add a word</h1>
+  <p class="lede">Example sentences are optional but unlock the sentence-gap mode.</p>
+  <div class="panel">
+    <div class="grid2">
+      <label class="field"><span>Indonesian *</span><input type="text" id="fTerm" placeholder="terima kasih"></label>
+      <label class="field"><span>English *</span><input type="text" id="fEn" placeholder="thank you"></label>
+      <label class="field"><span>Example sentence (Indonesian)</span><input type="text" id="fEx" placeholder="Terima kasih atas bantuanmu."></label>
+      <label class="field"><span>Sentence translation</span><input type="text" id="fExEn" placeholder="Thank you for your help."></label>
+    </div>
+    <label class="field"><span>Deck</span>
+      <div class="row">
+        <select id="fDeckSel" class="grow"></select>
+        <input type="text" id="fDeckNew" class="grow" placeholder="...or type a new deck name">
+      </div>
+    </label>
+    <div class="row" style="margin-top:6px">
+      <button class="btn primary" id="btnSaveWord">Save word</button>
+      <button class="btn ghost hidden" id="btnCancelEdit">Cancel edit</button>
+      <span class="small muted" id="addMsg"></span>
+    </div>
+    <div class="note">Separate synonyms with <b>/</b> &mdash; e.g. <b>besar</b> / <b>large / big</b>. Any of them counts as correct when typing.</div>
+  </div>
+
+  <h2>Import a list</h2>
+  <div class="panel">
+    <label class="field"><span>One word per line: <b>indonesian | english | example | example translation</b> (pipe, tab or " - " as separator; last two optional)</span>
+      <textarea id="bulk" placeholder="hujan | rain | Hari ini hujan deras. | It is raining hard today.
+angin | wind
+matahari | sun | Mataharinya panas sekali. | The sun is very hot."></textarea>
+    </label>
+    <div class="row">
+      <select id="bulkDeck" class="grow"></select>
+      <input type="text" id="bulkDeckNew" class="grow" placeholder="...or a new deck name">
+      <button class="btn primary" id="btnImportBulk">Import</button>
+    </div>
+    <div class="small muted" id="bulkMsg" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="view hidden" id="view-stats">
+  <h1>Progress</h1>
+  <p class="lede">Everything is stored in this browser only.</p>
+  <div class="statgrid">
+    <div class="stat"><div class="k">Reviews today</div><div class="v" id="stToday">0</div></div>
+    <div class="stat"><div class="k">Accuracy today</div><div class="v" id="stAccT">&ndash;</div></div>
+    <div class="stat"><div class="k">Reviews total</div><div class="v" id="stAll">0</div></div>
+    <div class="stat hot"><div class="k">Streak</div><div class="v" id="stStreak">0</div></div>
+  </div>
+  <div class="panel">
+    <h3>Last 14 days</h3>
+    <div class="days" id="daysChart"></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Where your words stand</h3>
+    <div class="statgrid" style="margin:0">
+      <div class="stat"><div class="k">New</div><div class="v" id="stNew">0</div></div>
+      <div class="stat"><div class="k">Learning</div><div class="v" id="stLearn">0</div></div>
+      <div class="stat"><div class="k">In review</div><div class="v" id="stRev">0</div></div>
+      <div class="stat"><div class="k">Solid 21d+</div><div class="v" id="stKnown">0</div></div>
+    </div>
+    <div class="note" id="stMarked"></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Where your grammar drills stand</h3>
+    <div class="statgrid" style="margin:0">
+      <div class="stat"><div class="k">New</div><div class="v" id="gtNew">0</div></div>
+      <div class="stat"><div class="k">Learning</div><div class="v" id="gtLearn">0</div></div>
+      <div class="stat"><div class="k">In review</div><div class="v" id="gtRev">0</div></div>
+      <div class="stat"><div class="k">Solid 21d+</div><div class="v" id="gtKnown">0</div></div>
+    </div>
+  </div>
+  <h2>Toughest words</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Indonesian</th><th>English</th><th>Wrong</th><th>Accuracy</th></tr></thead>
+      <tbody id="hardRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section class="view hidden" id="view-data">
+  <h1>Data</h1>
+  <p class="lede">Your words and progress live in this browser's local storage. Back them up now and then.</p>
+  <div class="panel">
+    <h3>Backup</h3>
+    <div class="row">
+      <button class="btn primary" id="btnExport">Download backup (.json)</button>
+      <button class="btn" id="btnImportFile">Restore from backup</button>
+      <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+    </div>
+    <div class="note">A backup holds every word plus all scheduling and history. Restoring replaces what is currently in the browser.</div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Starter decks</h3>
+    <div class="row">
+      <button class="btn" id="btnReseed">Re-add missing starter words</button>
+    </div>
+    <div class="note">Adds any starter word that is not in your collection. Existing words and their progress are untouched.</div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Danger zone</h3>
+    <div class="row">
+      <button class="btn danger" id="btnResetProg">Reset all progress</button>
+      <button class="btn danger" id="btnWipe">Delete everything</button>
+    </div>
+    <div class="note">Reset progress keeps your words but sets every one back to new.</div>
+  </div>
+</section>
+
+
+<!-- ============ GRAMMAR ============ -->
+<section class="view hidden" id="view-grammar">
+  <h1>Grammar</h1>
+  <p class="lede">Short lessons with examples, then drills that come back on the same schedule as your words.</p>
+  <div class="row" style="margin-bottom:20px">
+    <button class="btn primary" id="btnGrammarDrill">Drill grammar now</button>
+    <button class="btn hidden" id="btnNextLesson">Continue learning</button>
+    <button class="btn" id="btnNewLesson">+ New lesson</button>
+    <span class="small muted" id="gSummary"></span>
+  </div>
+  <div id="lessonList"></div>
+</section>
+
+<!-- ============ ONE LESSON ============ -->
+<section class="view hidden" id="view-lesson">
+  <button class="btn ghost" data-goto="grammar" style="margin-bottom:16px">&larr; All lessons</button>
+  <h1 id="lTitle"></h1>
+  <p class="lede" id="lLevel"></p>
+  <div class="panel prose" id="lBody"></div>
+  <h2>Examples</h2>
+  <div class="panel" id="lEx"></div>
+  <div class="panel learnbox" id="learnBox" style="margin-top:20px">
+    <div class="row" style="justify-content:space-between">
+      <div style="flex:1 1 240px">
+        <h3 style="margin:0 0 3px" id="learnTitle"></h3>
+        <div class="small muted" id="learnSub"></div>
+      </div>
+      <button class="btn primary" id="btnMarkLearned"></button>
+    </div>
+  </div>
+
+  <h2>Drills</h2>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <div class="small muted" id="lDrillInfo"></div>
+      <div class="row">
+        <button class="btn" id="btnEditLesson">Edit lesson</button>
+        <button class="btn primary" id="btnPracticeLesson">Practise this lesson</button>
+      </div>
+    </div>
+    <div class="note">Practising a lesson drills every exercise in it, whether or not it is due. Your ratings still count towards the normal schedule.</div>
+  </div>
+</section>
+
+<!-- ============ LESSON EDITOR ============ -->
+<section class="view hidden" id="view-lessonedit">
+  <button class="btn ghost" data-goto="grammar" style="margin-bottom:16px">&larr; All lessons</button>
+  <h1 id="leTitle">New lesson</h1>
+  <p class="lede">Type a rule straight out of your book. It becomes a lesson page plus drills in your daily queue.</p>
+  <div class="panel">
+    <div class="grid2">
+      <label class="field"><span>Title *</span><input type="text" id="leName" placeholder="Word order with yang"></label>
+      <label class="field"><span>Group</span><input type="text" id="leLevel" placeholder="My lessons"></label>
+    </div>
+    <label class="field"><span>Explanation</span>
+      <textarea id="leBody" style="min-height:200px" placeholder="Plain lines become paragraphs.
+## A subheading
+- a bullet point
+| word | what it means
+Wrap Indonesian in **double stars** and English glosses in *single stars*."></textarea></label>
+    <label class="field"><span>Examples &mdash; one per line: <b>indonesian | english</b></span>
+      <textarea id="leEx" style="min-height:110px" placeholder="Saya mau yang besar. | I want the big one."></textarea></label>
+    <label class="field"><span>Drills &mdash; one per line: <b>sentence | answer | english | option / option / option</b></span>
+      <textarea id="leDrills" style="min-height:150px" placeholder="Saya mau ___ besar. | yang | I want the big one.
+Dia ___ guru, dia dokter. | bukan | He is not a teacher, he is a doctor. | bukan / tidak / belum
+Mereka beli mobil baru. | | They bought a new car."></textarea></label>
+    <div class="note">Put <b>___</b> where the gap goes. Give options to make it multiple choice, leave that field empty to have to type the answer. A line with <b>no gap at all</b> turns into a word-order exercise built from the sentence.</div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="btnSaveLesson">Save lesson</button>
+      <button class="btn ghost" data-goto="grammar">Cancel</button>
+      <button class="btn danger hidden" id="btnDeleteLesson">Delete lesson</button>
+      <span class="small muted" id="leMsg"></span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* =====================================================================
+   Starter decks - [indonesian, english, example, example translation]
+   ===================================================================== */
+const STARTER = [
+["Everyday",[
+["selamat pagi","good morning","Selamat pagi, apa kabar?","Good morning, how are you?"],
+["selamat malam","good evening / good night","Selamat malam, tidur yang nyenyak.","Good night, sleep well."],
+["apa kabar","how are you","Apa kabar? Sudah lama tidak bertemu.","How are you? Long time no see."],
+["sampai jumpa","see you later","Sampai jumpa besok!","See you tomorrow!"],
+["terima kasih","thank you","Terima kasih atas bantuanmu.","Thank you for your help."],
+["tolong","please / help","Tolong buka pintunya.","Please open the door."],
+["maaf","sorry / excuse me","Maaf, saya terlambat.","Sorry, I am late."],
+["ya","yes","Ya, saya mengerti.","Yes, I understand."],
+["tidak","no / not","Saya tidak tahu.","I do not know."],
+["saya","I / me","Saya dari Jerman.","I am from Germany."],
+["kamu","you (informal)","Kamu mau ikut?","Do you want to come along?"],
+["dia","he / she","Dia guru bahasa Inggris.","She is an English teacher."],
+["kami","we (not you)","Kami tinggal di Berlin.","We live in Berlin."],
+["nama","name","Nama saya Friederike.","My name is Friederike."],
+["apa","what","Apa ini?","What is this?"],
+["siapa","who","Siapa nama kamu?","What is your name?"],
+["di mana","where","Di mana kamar mandi?","Where is the bathroom?"],
+["kapan","when","Kapan kamu datang?","When are you coming?"],
+["kenapa","why","Kenapa dia marah?","Why is he angry?"],
+["bagaimana","how","Bagaimana cuacanya hari ini?","How is the weather today?"],
+["berapa","how much / how many","Berapa harganya?","How much does it cost?"],
+["bagus","good / nice","Filmnya bagus sekali.","The film is very good."],
+["jelek","bad / ugly","Cuacanya jelek hari ini.","The weather is bad today."],
+["besar","big / large","Rumah mereka besar.","Their house is big."],
+["kecil","small","Anjing itu masih kecil.","That dog is still small."],
+["baru","new","Saya beli sepatu baru.","I bought new shoes."],
+["lama","old (things) / a long time","Mobil ini sudah lama.","This car is old already."],
+["banyak","many / much","Ada banyak orang di pasar.","There are many people at the market."],
+["sedikit","a little / few","Saya bisa bicara sedikit bahasa Indonesia.","I can speak a little Indonesian."],
+["sekarang","now","Saya harus pergi sekarang.","I have to go now."],
+["nanti","later","Kita bicara nanti.","We will talk later."],
+["hari ini","today","Hari ini saya sibuk.","Today I am busy."],
+["besok","tomorrow","Besok kita ke pantai.","Tomorrow we are going to the beach."],
+["kemarin","yesterday","Kemarin saya di rumah.","Yesterday I was at home."],
+["rumah","house / home","Dia sudah pulang ke rumah.","He has already gone home."],
+["orang","person / people","Ada tiga orang di ruangan itu.","There are three people in that room."],
+["teman","friend","Dia teman baik saya.","He is my good friend."],
+["air","water","Boleh minta air putih?","May I have some water?"],
+["makan","to eat","Saya mau makan nasi.","I want to eat rice."],
+["minum","to drink","Dia minum kopi setiap pagi.","He drinks coffee every morning."],
+["pergi","to go","Kami pergi ke kantor.","We are going to the office."],
+["datang","to come / to arrive","Tamu sudah datang.","The guests have arrived."],
+["bisa","can / to be able to","Saya bisa membantu kamu.","I can help you."],
+["mau","to want","Kamu mau minum apa?","What do you want to drink?"],
+["tahu","to know","Saya tidak tahu jalannya.","I do not know the way."],
+["suka","to like","Saya suka musik Indonesia.","I like Indonesian music."],
+["bicara","to speak / to talk","Dia bicara terlalu cepat.","He speaks too fast."],
+["mengerti","to understand","Maaf, saya tidak mengerti.","Sorry, I do not understand."]
+]],
+["Travel",[
+["bandara","airport","Kami tiba di bandara pagi ini.","We arrived at the airport this morning."],
+["pesawat","airplane","Pesawatnya terlambat dua jam.","The plane is two hours late."],
+["stasiun","station","Stasiun kereta ada di dekat pasar.","The train station is near the market."],
+["kereta","train","Kereta ke Yogyakarta berangkat jam tujuh.","The train to Yogyakarta leaves at seven."],
+["tiket","ticket","Saya sudah beli tiket online.","I already bought the ticket online."],
+["jalan","street / road","Rumahnya di jalan yang sama.","His house is on the same street."],
+["kiri","left","Belok kiri di lampu merah.","Turn left at the traffic light."],
+["kanan","right","Toko itu ada di sebelah kanan.","That shop is on the right."],
+["lurus","straight ahead","Jalan lurus sampai perempatan.","Go straight until the crossroads."],
+["dekat","near / close","Hotelnya dekat dari sini.","The hotel is close from here."],
+["jauh","far","Pantainya jauh dari kota.","The beach is far from the city."],
+["hotel","hotel","Kami menginap di hotel kecil.","We are staying in a small hotel."],
+["kamar","room","Kamar saya nomor dua belas.","My room is number twelve."],
+["kunci","key","Saya lupa kunci kamar.","I forgot the room key."],
+["peta","map","Boleh saya lihat petanya?","May I see the map?"],
+["taksi","taxi","Kami naik taksi ke bandara.","We took a taxi to the airport."],
+["sepeda","bicycle","Dia pergi ke pasar dengan sepeda.","She goes to the market by bicycle."],
+["mobil","car","Mobil kami rusak di jalan.","Our car broke down on the road."],
+["motor","motorbike","Di Jakarta banyak orang naik motor.","In Jakarta many people ride motorbikes."],
+["naik","to board / to ride / to go up","Kami naik kereta ke Bandung.","We take the train to Bandung."],
+["turun","to get off / to go down","Saya turun di stasiun berikutnya.","I am getting off at the next station."],
+["berangkat","to depart","Pesawat berangkat jam lima pagi.","The plane departs at five in the morning."],
+["tiba","to arrive","Kami tiba larut malam.","We arrived late at night."],
+["berhenti","to stop","Tolong berhenti di depan hotel.","Please stop in front of the hotel."],
+["pantai","beach","Pantai di Bali sangat indah.","The beaches in Bali are very beautiful."],
+["gunung","mountain","Kami mendaki gunung pagi-pagi.","We climbed the mountain early in the morning."],
+["laut","sea","Laut hari ini tenang.","The sea is calm today."],
+["pulau","island","Indonesia punya ribuan pulau.","Indonesia has thousands of islands."],
+["kota","city / town","Kota ini ramai sekali.","This city is very busy."],
+["desa","village","Nenek saya tinggal di desa.","My grandmother lives in a village."],
+["pasar","market","Saya beli buah di pasar.","I buy fruit at the market."],
+["uang","money","Saya tidak punya uang tunai.","I do not have cash."],
+["mahal","expensive","Kamarnya terlalu mahal.","The room is too expensive."],
+["murah","cheap","Makanan di warung itu murah.","The food at that warung is cheap."],
+["sebelah","next to / beside","Bank ada di sebelah apotek.","The bank is next to the pharmacy."],
+["cepat","fast / quick","Tolong jangan terlalu cepat.","Please do not go too fast."],
+["lambat","slow","Busnya jalan sangat lambat.","The bus is going very slowly."],
+["penuh","full","Busnya sudah penuh.","The bus is already full."],
+["tersesat","lost (of a person)","Kami tersesat di kota lama.","We got lost in the old town."],
+["bus","bus","Busnya berangkat setiap jam.","The bus leaves every hour."],
+["kapal","ship / boat","Kami naik kapal ke pulau itu.","We took a boat to that island."],
+["pelabuhan","harbour / port","Pelabuhannya ramai pagi ini.","The harbour is busy this morning."],
+["paspor","passport","Paspor saya masih berlaku.","My passport is still valid."],
+["koper","suitcase","Koper saya berat sekali.","My suitcase is very heavy."],
+["tas","bag","Tas saya hilang di bandara.","My bag went missing at the airport."],
+["dompet","wallet / purse","Dompetnya ada di dalam tas.","The wallet is inside the bag."],
+["hilang","lost / missing","Kunci kamar saya hilang.","My room key is missing."],
+["pintu","door / gate","Pintu masuk ada di sebelah kiri.","The entrance is on the left."],
+["masuk","to enter / to go in","Kami masuk lewat pintu belakang.","We went in through the back door."],
+["keluar","to exit / to go out","Di mana pintu keluar?","Where is the exit?"],
+["kosong","empty / vacant","Masih ada kamar kosong?","Are there still rooms free?"],
+["menginap","to stay overnight","Kami menginap dua malam.","We are staying two nights."],
+["lantai","floor / storey","Kamar saya di lantai tiga.","My room is on the third floor."],
+["lift","lift / elevator","Liftnya sedang rusak.","The lift is out of order."],
+["handuk","towel","Boleh minta handuk lagi?","May I have another towel?"],
+["sabun","soap","Sabunnya sudah habis.","The soap has run out."],
+["kamar mandi","bathroom","Kamar mandinya ada di dalam.","The bathroom is inside."],
+["gratis","free of charge","Sarapannya gratis.","Breakfast is free."],
+["tukar","to change / to exchange","Di mana saya bisa tukar uang?","Where can I change money?"],
+["tunai","cash","Kami hanya terima tunai.","We only accept cash."],
+["kartu","card","Boleh bayar dengan kartu?","May I pay by card?"],
+["bank","bank","Banknya buka sampai jam tiga.","The bank is open until three."],
+["apotek","pharmacy","Apotek terdekat di mana?","Where is the nearest pharmacy?"],
+["rumah sakit","hospital","Ada rumah sakit di dekat sini.","There is a hospital near here."],
+["polisi","police","Kami harus lapor ke polisi.","We have to report it to the police."],
+["oleh-oleh","souvenir","Saya beli oleh-oleh untuk keluarga.","I bought souvenirs for my family."],
+["sewa","to rent","Kami mau sewa motor sehari.","We want to rent a motorbike for a day."],
+["macet","traffic jam / jammed","Jalannya macet setiap pagi.","The road is jammed every morning."],
+["lampu","lamp / light","Belok kiri di lampu merah.","Turn left at the traffic light."],
+["hati-hati","be careful","Hati-hati di jalan!","Be careful on the road!"],
+["utara","north","Pantainya di utara pulau.","The beach is in the north of the island."],
+["selatan","south","Besok kami ke selatan.","Tomorrow we are going south."],
+["timur","east","Matahari terbit di timur.","The sun rises in the east."],
+["barat","west","Bandara ada di barat kota.","The airport is west of the city."]
+]],
+["Food",[
+["makanan","food","Makanan Indonesia biasanya pedas.","Indonesian food is usually spicy."],
+["minuman","drink / beverage","Minumannya sudah datang.","The drinks have arrived."],
+["nasi","cooked rice","Saya pesan nasi goreng.","I am ordering fried rice."],
+["mie","noodles","Mie ayam itu enak sekali.","That chicken noodle dish is very tasty."],
+["ayam","chicken","Kami makan ayam bakar.","We are eating grilled chicken."],
+["ikan","fish","Ikan ini segar.","This fish is fresh."],
+["daging","meat","Saya tidak makan daging.","I do not eat meat."],
+["sayur","vegetable","Tolong tambah sayur.","Please add vegetables."],
+["buah","fruit","Buah di pasar sangat murah.","Fruit at the market is very cheap."],
+["telur","egg","Nasi gorengnya pakai telur.","The fried rice comes with egg."],
+["gula","sugar","Kopi saya tanpa gula.","My coffee is without sugar."],
+["garam","salt","Sopnya kurang garam.","The soup needs more salt."],
+["pedas","spicy","Jangan terlalu pedas, ya.","Not too spicy, please."],
+["enak","delicious / tasty","Masakannya enak sekali.","The cooking is really delicious."],
+["manis","sweet","Tehnya terlalu manis.","The tea is too sweet."],
+["asin","salty","Ikannya agak asin.","The fish is a bit salty."],
+["panas","hot (temperature)","Kopinya masih panas.","The coffee is still hot."],
+["dingin","cold","Saya mau minum yang dingin.","I want something cold to drink."],
+["lapar","hungry","Saya sudah lapar sekali.","I am already very hungry."],
+["haus","thirsty","Anak-anak haus setelah bermain.","The children are thirsty after playing."],
+["kenyang","full (after eating)","Saya sudah kenyang, terima kasih.","I am full already, thank you."],
+["pesan","to order","Saya mau pesan dua porsi.","I would like to order two portions."],
+["bayar","to pay","Kami mau bayar sekarang.","We would like to pay now."],
+["coba","to try","Coba sambal ini.","Try this chilli sauce."],
+["menu","menu","Boleh lihat menunya?","May I see the menu?"],
+["sendok","spoon","Tolong ambil sendok.","Please get a spoon."],
+["garpu","fork","Saya butuh garpu.","I need a fork."],
+["gelas","glass","Satu gelas air putih, ya.","One glass of water, please."],
+["piring","plate","Piringnya masih kotor.","The plate is still dirty."],
+["kopi","coffee","Kopi Indonesia sangat kuat.","Indonesian coffee is very strong."],
+["teh","tea","Saya pesan teh manis.","I am ordering sweet tea."],
+["susu","milk","Anak saya minum susu setiap hari.","My child drinks milk every day."],
+["roti","bread","Kami beli roti di toko.","We buy bread at the shop."],
+["restoran","restaurant","Restoran itu tutup hari Senin.","That restaurant is closed on Mondays."],
+["warung","small local eatery","Kami makan siang di warung.","We had lunch at a warung."],
+["tanpa","without","Nasi goreng tanpa telur, ya.","Fried rice without egg, please."],
+["porsi","portion / serving","Satu porsi cukup untuk dua orang.","One portion is enough for two people."],
+["sarapan","breakfast","Sarapan termasuk harga kamar.","Breakfast is included in the room price."],
+["makan siang","lunch","Makan siang biasanya jam dua belas.","Lunch is usually at twelve."],
+["makan malam","dinner","Kami makan malam di rumah teman.","We had dinner at a friend's house."],
+["pelayan","waiter / server","Pelayannya sangat ramah.","The waiter is very friendly."],
+["meja","table","Ada meja untuk dua orang?","Is there a table for two?"],
+["kursi","chair","Kursinya masih kosong.","The chair is still free."],
+["pisau","knife","Saya butuh pisau, tolong.","I need a knife, please."],
+["sumpit","chopsticks","Boleh minta sumpit?","May I have chopsticks?"],
+["serbet","napkin","Tolong ambil serbet.","Please get a napkin."],
+["bon","bill / receipt","Minta bon, ya.","The bill, please."],
+["kembalian","change (money)","Ini kembaliannya.","Here is your change."],
+["termasuk","included","Minumannya tidak termasuk.","Drinks are not included."],
+["pajak","tax","Harganya sudah termasuk pajak.","The price already includes tax."],
+["pesanan","order (what was ordered)","Pesanan kami belum datang.","Our order has not come yet."],
+["bungkus","to wrap / takeaway","Saya mau bungkus, bukan makan di sini.","I want it to take away, not eat in."],
+["antre","to queue","Kami harus antre dulu.","We have to queue first."],
+["pilih","to choose","Kamu pilih yang mana?","Which one do you choose?"],
+["rasa","taste / flavour","Rasanya seperti jahe.","It tastes like ginger."],
+["tambah","to add / more","Boleh tambah nasi?","May I have more rice?"],
+["habis","finished / sold out","Mie ayamnya sudah habis.","The chicken noodles are sold out."],
+["buka","open / to open","Restorannya buka setiap hari.","The restaurant is open every day."],
+["tutup","closed / to close","Warungnya tutup jam sepuluh.","The warung closes at ten."],
+["sambal","chilli sauce","Sambalnya pedas sekali.","The chilli sauce is very spicy."],
+["kecap","soy sauce","Tolong tambah kecap manis.","Please add sweet soy sauce."],
+["es","ice","Tehnya pakai es, ya.","The tea with ice, please."],
+["jus","juice","Saya pesan jus jeruk.","I am ordering orange juice."],
+["air putih","plain drinking water","Satu air putih saja.","Just one plain water."],
+["goreng","fried / to fry","Saya suka nasi goreng.","I like fried rice."],
+["bakar","grilled / to grill","Ikan bakar di sini enak.","The grilled fish here is delicious."],
+["kukus","steamed","Saya pesan sayur kukus.","I am ordering steamed vegetables."],
+["rebus","boiled","Saya mau telur rebus.","I want a boiled egg."],
+["segar","fresh","Jusnya segar sekali.","The juice is very fresh."],
+["halal","halal","Restoran ini halal.","This restaurant is halal."],
+["vegetarian","vegetarian","Ada menu vegetarian?","Is there a vegetarian menu?"],
+["alergi","allergic / allergy","Saya alergi kacang.","I am allergic to peanuts."],
+["kacang","peanut / nut / bean","Tolong tanpa kacang.","Without peanuts, please."]
+]],
+["Work & small talk",[
+["kerja","to work / work","Saya kerja di perusahaan energi.","I work at an energy company."],
+["kantor","office","Kantor kami di pusat kota.","Our office is in the city centre."],
+["rapat","meeting","Rapatnya mulai jam sembilan.","The meeting starts at nine."],
+["proyek","project","Proyek ini selesai bulan depan.","This project finishes next month."],
+["pekerjaan","job / occupation","Pekerjaan saya menarik.","My job is interesting."],
+["perusahaan","company","Perusahaan kami menjual pompa panas.","Our company sells heat pumps."],
+["bos","boss","Bos saya sedang di luar kota.","My boss is out of town."],
+["rekan kerja","colleague","Rekan kerja saya sangat membantu.","My colleague is very helpful."],
+["pelanggan","customer","Pelanggan menunggu jawaban.","The customer is waiting for an answer."],
+["jadwal","schedule","Jadwal saya penuh hari ini.","My schedule is full today."],
+["sibuk","busy","Maaf, saya sibuk sekarang.","Sorry, I am busy right now."],
+["selesai","finished / done","Tugas saya sudah selesai.","My task is already done."],
+["mulai","to start / to begin","Kita mulai jam delapan.","We start at eight."],
+["bantu","to help","Bisa bantu saya sebentar?","Can you help me for a moment?"],
+["belajar","to learn / to study","Saya belajar bahasa Indonesia.","I am learning Indonesian."],
+["mengirim","to send","Saya sudah mengirim emailnya.","I already sent the email."],
+["menulis","to write","Dia menulis laporan panjang.","He is writing a long report."],
+["membaca","to read","Saya suka membaca buku.","I like reading books."],
+["bertanya","to ask","Boleh saya bertanya sesuatu?","May I ask something?"],
+["menjawab","to answer","Dia belum menjawab pesan saya.","He has not answered my message yet."],
+["laporan","report","Laporannya harus siap besok.","The report must be ready tomorrow."],
+["masalah","problem","Tidak ada masalah.","There is no problem."],
+["keputusan","decision","Keputusannya sudah dibuat.","The decision has been made."],
+["penting","important","Ini sangat penting untuk tim.","This is very important for the team."],
+["mudah","easy","Tugas ini cukup mudah.","This task is quite easy."],
+["sulit","difficult","Bahasa Jerman sulit untuk dia.","German is difficult for him."],
+["libur","day off / holiday","Besok saya libur.","Tomorrow I am off."],
+["lelah","tired","Saya lelah setelah rapat.","I am tired after the meeting."],
+["senang","happy / glad","Saya senang bertemu kamu.","I am glad to meet you."],
+["sudah","already","Saya sudah makan.","I have already eaten."],
+["belum","not yet","Dia belum datang.","He has not come yet."],
+["harus","must / have to","Kita harus cepat.","We have to hurry."],
+["boleh","may / to be allowed","Boleh saya masuk?","May I come in?"],
+["mungkin","maybe / possibly","Mungkin dia lupa.","Maybe he forgot."],
+["tentu saja","of course","Tentu saja, silakan.","Of course, go ahead."],
+["bersama","together with","Kami bekerja bersama tim lain.","We work together with another team."],
+["butuh","to need","Saya butuh waktu lebih.","I need more time."],
+["coba lagi","try again","Silakan coba lagi nanti.","Please try again later."]
+]],
+["Numbers & time",[
+["satu","one","Saya mau satu kopi.","I want one coffee."],
+["dua","two","Kami pesan dua tiket.","We are ordering two tickets."],
+["tiga","three","Ada tiga kamar kosong.","There are three empty rooms."],
+["empat","four","Rapat jam empat sore.","The meeting is at four in the afternoon."],
+["lima","five","Saya tunggu lima menit.","I will wait five minutes."],
+["enam","six","Dia bangun jam enam pagi.","He gets up at six in the morning."],
+["tujuh","seven","Keretanya jam tujuh.","The train is at seven."],
+["delapan","eight","Kantor buka jam delapan.","The office opens at eight."],
+["sembilan","nine","Ada sembilan orang di tim.","There are nine people in the team."],
+["sepuluh","ten","Sepuluh menit lagi.","Ten more minutes."],
+["sebelas","eleven","Kamar nomor sebelas.","Room number eleven."],
+["dua puluh","twenty","Harganya dua puluh ribu.","It costs twenty thousand."],
+["seratus","one hundred","Jaraknya seratus kilometer.","The distance is a hundred kilometres."],
+["seribu","one thousand","Satu roti seribu rupiah.","One bread roll is a thousand rupiah."],
+["setengah","half","Setengah jam lagi.","Half an hour more."],
+["pertama","first","Ini kali pertama saya di sini.","This is my first time here."],
+["terakhir","last / final","Bus terakhir jam sepuluh.","The last bus is at ten."],
+["pagi","morning","Saya olahraga setiap pagi.","I exercise every morning."],
+["siang","midday / early afternoon","Kita bertemu siang ini.","We are meeting around midday."],
+["sore","late afternoon","Sore ini hujan.","It is raining this afternoon."],
+["malam","night / evening","Malam ini saya di rumah.","Tonight I am at home."],
+["jam","hour / o'clock","Sekarang jam berapa?","What time is it now?"],
+["menit","minute","Tunggu dua menit, ya.","Wait two minutes, please."],
+["hari","day","Setiap hari saya minum kopi.","Every day I drink coffee."],
+["minggu","week / Sunday","Minggu depan saya libur.","Next week I am off."],
+["bulan","month / moon","Bulan ini kami banyak kerja.","This month we have a lot of work."],
+["tahun","year","Tahun depan saya pindah.","Next year I am moving."],
+["setiap","every / each","Setiap orang punya tiket.","Every person has a ticket."],
+["hari Senin","Monday","Hari Senin kantor ramai.","On Monday the office is busy."],
+["hari Sabtu","Saturday","Hari Sabtu kami ke pasar.","On Saturday we go to the market."],
+["jam berapa","what time","Jam berapa keretanya berangkat?","What time does the train leave?"],
+["waktu","time / when","Tidak ada waktu untuk sarapan.","There is no time for breakfast."],
+["lewat","past (telling time) / to pass","Sekarang jam dua lewat sepuluh.","It is now ten past two."],
+["kurang","to (telling time) / less / lacking","Jam tiga kurang lima menit.","It is five minutes to three."],
+["seperempat","a quarter","Kita mulai seperempat jam lagi.","We start in a quarter of an hour."],
+["tepat","exactly / sharp (of time)","Rapat mulai jam sembilan tepat.","The meeting starts at nine sharp."],
+["detik","second","Tunggu beberapa detik saja.","Just wait a few seconds."],
+["sampai","until / up to","Toko buka sampai jam sembilan.","The shop is open until nine."],
+["sejak","since / from","Saya di sini sejak jam dua.","I have been here since two o'clock."],
+["sekitar","around / approximately","Saya datang sekitar jam lima.","I am coming around five."],
+["tengah hari","midday / noon","Kami istirahat pada tengah hari.","We take a break at midday."],
+["tengah malam","midnight","Pesawatnya tiba tengah malam.","The plane arrives at midnight."],
+["subuh","dawn / very early morning","Dia bangun waktu subuh.","He gets up at dawn."],
+["dini hari","the early hours","Kami sampai dini hari.","We arrived in the early hours."],
+["hari Selasa","Tuesday","Hari Selasa saya ada rapat.","On Tuesday I have a meeting."],
+["hari Rabu","Wednesday","Hari Rabu dia pergi ke Bali.","On Wednesday she goes to Bali."],
+["hari Kamis","Thursday","Hari Kamis kantor tutup.","On Thursday the office is closed."],
+["hari Jumat","Friday","Hari Jumat kami selesai lebih awal.","On Friday we finish earlier."],
+["hari Minggu","Sunday","Hari Minggu pasar sangat ramai.","On Sunday the market is very busy."],
+["tanggal","date / day of the month","Hari ini tanggal berapa?","What is the date today?"],
+["depan","next / in front of","Bulan depan saya ke Jakarta.","Next month I am going to Jakarta."],
+["lalu","last / ago","Bulan lalu dia pindah ke Bandung.","Last month he moved to Bandung."],
+["Januari","January","Di Januari cuacanya sering hujan.","In January the weather is often rainy."],
+["Februari","February","Ulang tahun saya di bulan Februari.","My birthday is in February."],
+["Maret","March","Kami pindah rumah bulan Maret.","We are moving house in March."],
+["April","April","Proyeknya mulai bulan April.","The project starts in April."],
+["Mei","May","Bulan Mei saya ambil libur.","In May I am taking time off."],
+["Juni","June","Sekolah selesai bulan Juni.","School finishes in June."],
+["Juli","July","Bulan Juli sangat panas di sini.","July is very hot here."],
+["Agustus","August","Hari kemerdekaan jatuh di Agustus.","Independence day falls in August."],
+["September","September","Kami ke Lombok bulan September.","We are going to Lombok in September."],
+["Oktober","October","Musim hujan mulai bulan Oktober.","The rainy season starts in October."],
+["November","November","Bulan November dia menikah.","In November she is getting married."],
+["Desember","December","Bulan Desember kantor sepi.","In December the office is quiet."]
+]],
+["Colours",[
+["warna","colour","Warna apa yang kamu suka?","Which colour do you like?"],
+["berwarna","coloured / to be (a colour)","Pintunya berwarna merah.","The door is red."],
+["merah","red","Bunga itu merah sekali.","That flower is very red."],
+["biru","blue","Langitnya biru hari ini.","The sky is blue today."],
+["kuning","yellow","Dia pakai baju kuning.","She is wearing a yellow shirt."],
+["hijau","green","Sawahnya masih hijau.","The rice fields are still green."],
+["hitam","black","Saya mau kopi hitam.","I want black coffee."],
+["putih","white","Kemejanya putih bersih.","His shirt is spotless white."],
+["abu-abu","grey","Kucing saya abu-abu.","My cat is grey."],
+["cokelat","brown / chocolate","Tasnya warna cokelat.","The bag is brown."],
+["oranye","orange (colour)","Matahari sore berwarna oranye.","The evening sun is orange."],
+["ungu","purple","Dia suka warna ungu.","She likes the colour purple."],
+["merah muda","pink","Bunga merah muda ada di meja.","The pink flowers are on the table."],
+["emas","gold","Cincin emas itu mahal.","That gold ring is expensive."],
+["perak","silver","Dia beli gelang perak.","She bought a silver bracelet."],
+["tua","dark (of a colour) / old (of people)","Saya suka biru tua.","I like dark blue."],
+["muda","light (of a colour) / young","Bajunya hijau muda.","The shirt is light green."],
+["terang","bright / light","Warnanya terlalu terang.","The colour is too bright."],
+["gelap","dark","Kamarnya gelap sekali.","The room is very dark."],
+["cerah","bright / clear","Hari ini cuacanya cerah.","The weather is clear today."],
+["pucat","pale","Wajahnya pucat sekali.","His face is very pale."],
+["polos","plain / without a pattern","Saya cari kaus polos.","I am looking for a plain T-shirt."],
+["garis","line / stripe","Kemejanya punya garis biru.","The shirt has blue stripes."],
+["warna-warni","colourful","Pasarnya warna-warni.","The market is colourful."]
+]],
+["Feelings",[
+["perasaan","feeling","Saya tidak bisa jelaskan perasaan ini.","I cannot explain this feeling."],
+["merasa","to feel","Saya merasa lebih baik sekarang.","I feel better now."],
+["bahagia","happy (deeply)","Mereka terlihat bahagia.","They look happy."],
+["gembira","cheerful / delighted","Anak-anak gembira di pantai.","The children are delighted at the beach."],
+["sedih","sad","Dia sedih karena kabar itu.","She is sad because of that news."],
+["marah","angry","Jangan marah, ya.","Do not be angry, please."],
+["kesal","annoyed / fed up","Saya kesal dengan pelayanannya.","I am annoyed with the service."],
+["kecewa","disappointed","Saya kecewa dengan hasilnya.","I am disappointed with the result."],
+["takut","afraid","Saya takut naik pesawat.","I am afraid of flying."],
+["khawatir","worried","Ibu saya khawatir.","My mother is worried."],
+["gugup","nervous","Saya gugup sebelum rapat.","I am nervous before the meeting."],
+["tenang","calm","Tolong tetap tenang.","Please stay calm."],
+["lega","relieved","Saya lega semuanya selesai.","I am relieved it is all over."],
+["capek","tired (informal)","Kami capek sekali hari ini.","We are very tired today."],
+["bosan","bored","Saya bosan menunggu.","I am bored of waiting."],
+["kaget","startled / taken aback","Saya kaget mendengar itu.","I was taken aback to hear that."],
+["kagum","impressed / in awe","Saya kagum dengan pemandangannya.","I am impressed by the view."],
+["bangga","proud","Dia bangga dengan anaknya.","He is proud of his child."],
+["malu","shy / embarrassed","Anak itu malu bertemu orang baru.","That child is shy meeting new people."],
+["bingung","confused","Saya bingung dengan aturannya.","I am confused by the rules."],
+["yakin","sure / confident","Saya yakin dia akan datang.","I am sure he will come."],
+["puas","satisfied","Kami puas dengan hotelnya.","We are satisfied with the hotel."],
+["santai","relaxed / easy-going","Dia orang yang santai.","He is an easy-going person."],
+["kesepian","lonely","Dia kesepian di kota besar.","He is lonely in the big city."],
+["rindu","to miss (someone)","Saya rindu keluarga saya.","I miss my family."],
+["kangen","to miss (informal)","Saya kangen masakan ibu.","I miss my mother's cooking."],
+["cinta","love","Dia cinta pada musik.","She loves music."],
+["benci","to hate","Saya benci macet.","I hate traffic jams."],
+["sakit","hurt / sick / painful","Kepala saya sakit.","My head hurts."],
+["sehat","healthy / well","Semoga kamu cepat sehat.","I hope you get well soon."],
+["semangat","spirit / enthusiasm (\"keep it up!\")","Semangat! Kamu pasti bisa.","Keep it up! You can do it."],
+["serius","serious","Kamu serius soal itu?","Are you serious about that?"]
+]],
+["Common verbs",[
+["lihat","to see / to look","Coba lihat ini.","Take a look at this."],
+["dengar","to hear / to listen","Saya tidak dengar apa-apa.","I do not hear anything."],
+["bawa","to bring / to carry","Jangan lupa bawa paspor.","Do not forget to bring your passport."],
+["ambil","to take / to fetch","Tolong ambil garpunya.","Please fetch the fork."],
+["beri","to give","Beri saya waktu sebentar.","Give me a moment."],
+["kasih","to give (informal)","Kasih dia kuncinya.","Give him the key."],
+["tunggu","to wait","Tunggu saya di depan hotel.","Wait for me in front of the hotel."],
+["cari","to look for","Saya cari kamar yang murah.","I am looking for a cheap room."],
+["menemukan","to find","Dia menemukan kunci di jalan.","He found a key on the road."],
+["bertemu","to meet","Kita bertemu jam lima.","We are meeting at five."],
+["kenal","to know (a person)","Saya kenal dia dari kantor.","I know him from the office."],
+["lupa","to forget","Saya lupa nama dia.","I forgot his name."],
+["ingat","to remember","Kamu masih ingat jalannya?","Do you still remember the way?"],
+["tidur","to sleep","Anak-anak sudah tidur.","The children are already asleep."],
+["bangun","to wake up / to get up","Saya bangun jam enam.","I get up at six."],
+["mandi","to bathe / to shower","Saya mandi sebelum sarapan.","I shower before breakfast."],
+["cuci","to wash","Tolong cuci gelasnya.","Please wash the glass."],
+["masak","to cook","Ibu saya masak setiap hari.","My mother cooks every day."],
+["beli","to buy","Saya mau beli dua tiket.","I want to buy two tickets."],
+["jual","to sell","Mereka jual buah di pasar.","They sell fruit at the market."],
+["pakai","to use / to wear","Saya pakai kartu, bukan tunai.","I use a card, not cash."],
+["buat","to make / for","Dia buat kopi untuk saya.","She made coffee for me."],
+["duduk","to sit","Silakan duduk di sini.","Please sit here."],
+["berdiri","to stand","Kami berdiri di depan pintu.","We stood in front of the door."],
+["berjalan","to walk","Kami berjalan ke pasar.","We walked to the market."],
+["berlari","to run","Dia berlari ke stasiun.","He ran to the station."],
+["bermain","to play","Anak-anak bermain di pantai.","The children are playing on the beach."],
+["pulang","to go home","Saya pulang jam enam sore.","I go home at six in the evening."],
+["tinggal","to live / to stay","Saya tinggal di Berlin.","I live in Berlin."],
+["pindah","to move (house)","Kami pindah bulan depan.","We are moving next month."],
+["ikut","to come along / to join","Dia ikut ke pasar.","She is coming along to the market."],
+["jemput","to pick someone up","Saya jemput kamu di bandara.","I will pick you up at the airport."],
+["antar","to take / to drop off","Bisa antar saya ke hotel?","Can you take me to the hotel?"],
+["simpan","to keep / to put away","Simpan uangnya di tas.","Keep the money in the bag."],
+["ganti","to change / to replace","Saya mau ganti kamar.","I want to change rooms."],
+["pinjam","to borrow","Boleh pinjam petanya?","May I borrow the map?"],
+["hitung","to count","Tolong hitung totalnya.","Please count the total."],
+["potong","to cut","Tolong potong buahnya.","Please cut the fruit."],
+["jadi","to become / so","Dia jadi guru tahun lalu.","He became a teacher last year."],
+["dapat","to get / to be able to","Saya dapat kamar murah.","I got a cheap room."]
+]],
+["Body & wellness",[
+["badan","body","Badan saya terasa lemas.","My body feels weak."],
+["kepala","head","Kepala saya berat sekali.","My head feels very heavy."],
+["mata","eye","Mata saya perih.","My eyes are stinging."],
+["hidung","nose","Hidung saya tersumbat.","My nose is blocked."],
+["mulut","mouth","Mulut saya kering.","My mouth is dry."],
+["telinga","ear","Telinga kanan saya sakit.","My right ear hurts."],
+["gigi","tooth / teeth","Gigi saya sakit sekali.","My tooth hurts a lot."],
+["rambut","hair","Rambut saya masih basah.","My hair is still wet."],
+["leher","neck","Leher saya kaku.","My neck is stiff."],
+["bahu","shoulder","Bahu saya pegal.","My shoulder aches."],
+["tangan","hand / arm","Tolong cuci tangan dulu.","Please wash your hands first."],
+["jari","finger","Jari saya luka.","My finger is cut."],
+["kaki","foot / leg","Kaki saya lelah sekali.","My legs are very tired."],
+["lutut","knee","Lutut saya bengkak.","My knee is swollen."],
+["perut","stomach / belly","Perut saya mual.","My stomach feels sick."],
+["dada","chest","Dada saya terasa berat.","My chest feels heavy."],
+["punggung","back","Punggung saya sakit sejak kemarin.","My back has hurt since yesterday."],
+["kulit","skin","Kulit saya gatal.","My skin is itchy."],
+["jantung","heart","Jantung saya berdebar.","My heart is racing."],
+["darah","blood","Tekanan darah saya normal.","My blood pressure is normal."],
+["napas","breath","Tarik napas dalam-dalam.","Take a deep breath."],
+["demam","fever","Anak saya demam tinggi.","My child has a high fever."],
+["batuk","cough","Batuk saya belum hilang.","My cough has not gone yet."],
+["pilek","a cold / runny nose","Saya pilek sejak kemarin.","I have had a cold since yesterday."],
+["flu","flu","Dia tidak masuk kerja karena flu.","He is off work with flu."],
+["pusing","dizzy / a headache","Saya pusing sejak pagi.","I have been dizzy since morning."],
+["mual","nauseous / queasy","Saya mual di dalam bus.","I feel queasy on the bus."],
+["gatal","itchy","Kulitnya gatal sekali.","His skin is very itchy."],
+["bengkak","swollen","Kakinya bengkak.","His foot is swollen."],
+["luka","wound / cut","Lukanya harus dibersihkan.","The wound has to be cleaned."],
+["lemas","weak / drained","Saya lemas karena belum makan.","I feel drained because I have not eaten."],
+["obat","medicine","Saya minum obat tiga kali sehari.","I take medicine three times a day."],
+["resep","prescription / recipe","Obat ini pakai resep dokter.","This medicine needs a prescription."],
+["dokter","doctor","Saya mau ke dokter besok.","I want to go to the doctor tomorrow."],
+["masker","mask","Pakai masker di rumah sakit.","Wear a mask in the hospital."],
+["istirahat","to rest / rest","Kamu harus istirahat dulu.","You have to rest first."],
+["olahraga","sport / to exercise","Olahraga itu baik untuk badan.","Sport is good for the body."],
+["sembuh","to recover / to get well","Semoga cepat sembuh.","Get well soon."],
+["berat","heavy / weight","Berat badan saya turun.","My weight has gone down."],
+["tinggi","tall / high","Demamnya masih tinggi.","His fever is still high."]
+]],
+["At the market",[
+["penjual","seller / vendor","Penjualnya ramah sekali.","The vendor is very friendly."],
+["pembeli","buyer / customer","Pembelinya banyak pagi ini.","There are many customers this morning."],
+["pedagang","trader / market seller","Pedagang itu jual sayur.","That trader sells vegetables."],
+["harga","price","Harganya terlalu mahal.","The price is too expensive."],
+["tawar","to bargain / to offer","Boleh tawar harganya?","May I bargain over the price?"],
+["menawar","to haggle","Di pasar kita bisa menawar.","At the market you can haggle."],
+["diskon","discount","Ada diskon hari ini?","Is there a discount today?"],
+["kilo","kilo","Satu kilo mangga berapa?","How much is a kilo of mangoes?"],
+["gram","gram","Saya mau lima ratus gram.","I want five hundred grams."],
+["liter","litre","Dua liter susu, ya.","Two litres of milk, please."],
+["timbang","to weigh","Tolong timbang buahnya.","Please weigh the fruit."],
+["ikat","bundle / to tie","Satu ikat kangkung seribu.","One bundle of water spinach is a thousand."],
+["butir","counter for small round things","Sepuluh butir telur, ya.","Ten eggs, please."],
+["sisir","bunch (of bananas) / comb","Satu sisir pisang cukup.","One bunch of bananas is enough."],
+["keranjang","basket","Keranjangnya sudah penuh.","The basket is already full."],
+["kantong","bag / pocket","Boleh minta kantong plastik?","May I have a plastic bag?"],
+["toko","shop","Tokonya buka jam delapan.","The shop opens at eight."],
+["kios","stall / kiosk","Kios itu jual bumbu.","That stall sells spices."],
+["bumbu","spices / seasoning","Bumbunya saya beli di pasar.","I buy the seasoning at the market."],
+["beras","uncooked rice","Kami beli beras lima kilo.","We bought five kilos of rice."],
+["mangga","mango","Mangga di pasar sedang murah.","Mangoes at the market are cheap at the moment."],
+["pisang","banana","Pisang ini masih hijau.","These bananas are still green."],
+["bawang","onion / garlic","Saya butuh bawang merah.","I need shallots."],
+["cabai","chilli","Cabainya pedas sekali.","The chillies are very hot."],
+["matang","ripe / cooked through","Mangganya sudah matang.","The mangoes are ripe already."],
+["mentah","raw / unripe","Buahnya masih mentah.","The fruit is still unripe."],
+["busuk","rotten","Jangan ambil yang busuk.","Do not take the rotten one."],
+["receh","small change / coins","Saya tidak punya receh.","I do not have any small change."],
+["ribu","thousand","Harganya lima ribu saja.","It is only five thousand."],
+["pas","exact / just right","Uangnya pas, terima kasih.","The money is exact, thank you."],
+["lebih","more","Ini lebih murah dari itu.","This is cheaper than that."],
+["total","total","Totalnya dua puluh ribu.","The total is twenty thousand."],
+["borong","to buy up in bulk","Dia borong semua mangganya.","She bought up all the mangoes."],
+["langganan","regular customer / subscription","Saya langganan di kios itu.","I am a regular at that stall."]
+]],
+["Weather",[
+["cuaca","weather","Cuacanya bagus hari ini.","The weather is good today."],
+["hujan","rain / to rain","Hari ini hujan deras.","It is raining hard today."],
+["deras","heavy (of rain)","Hujannya deras sekali.","The rain is very heavy."],
+["gerimis","drizzle","Di luar masih gerimis.","It is still drizzling outside."],
+["angin","wind","Anginnya kencang di pantai.","The wind is strong at the beach."],
+["kencang","strong / fast (of wind)","Angin kencang sejak pagi.","The wind has been strong since morning."],
+["awan","cloud","Awannya tebal sore ini.","The clouds are thick this evening."],
+["mendung","overcast","Langitnya mendung sejak pagi.","The sky has been overcast since morning."],
+["langit","sky","Langitnya biru sekali.","The sky is very blue."],
+["matahari","sun","Mataharinya panas sekali.","The sun is very hot."],
+["bintang","star","Malam ini banyak bintang.","There are many stars tonight."],
+["badai","storm","Badainya datang malam ini.","The storm is coming tonight."],
+["guntur","thunder","Saya dengar guntur tadi.","I heard thunder just now."],
+["kilat","lightning","Kilatnya sangat terang.","The lightning was very bright."],
+["banjir","flood","Jalannya banjir setelah hujan.","The road floods after rain."],
+["pelangi","rainbow","Ada pelangi setelah hujan.","There is a rainbow after the rain."],
+["kabut","fog / mist","Pagi ini ada kabut di gunung.","This morning there is fog on the mountain."],
+["salju","snow","Di Indonesia tidak ada salju.","There is no snow in Indonesia."],
+["basah","wet","Sepatu saya basah.","My shoes are wet."],
+["kering","dry","Handuknya sudah kering.","The towel is dry already."],
+["hangat","warm","Airnya masih hangat.","The water is still warm."],
+["sejuk","cool / fresh","Udara di gunung sejuk.","The air in the mountains is cool."],
+["gerah","muggy / stuffy","Hari ini gerah sekali.","It is very muggy today."],
+["lembap","humid","Udaranya lembap di pantai.","The air is humid at the beach."],
+["udara","air (the air)","Udaranya bersih di desa.","The air is clean in the village."],
+["suhu","temperature","Suhunya tiga puluh derajat.","The temperature is thirty degrees."],
+["derajat","degree","Hari ini dua puluh delapan derajat.","Today it is twenty-eight degrees."],
+["musim","season","Musimnya berubah bulan depan.","The season changes next month."],
+["musim hujan","rainy season","Musim hujan mulai Oktober.","The rainy season starts in October."],
+["musim kemarau","dry season","Musim kemarau sangat panas.","The dry season is very hot."],
+["payung","umbrella","Jangan lupa bawa payung.","Do not forget to bring an umbrella."],
+["jas hujan","raincoat","Saya pakai jas hujan di motor.","I wear a raincoat on the motorbike."]
+]],
+["Phrases",[
+["permisi","excuse me (passing by, getting attention)","Permisi, saya mau lewat.","Excuse me, I would like to get past."],
+["silakan","please, go ahead (inviting)","Silakan duduk dulu.","Please have a seat."],
+["sama-sama","you're welcome","Terima kasih. Sama-sama.","Thank you. You are welcome."],
+["tidak apa-apa","it's fine / never mind","Tidak apa-apa, jangan khawatir.","It is fine, do not worry."],
+["tidak masalah","no problem","Tidak masalah, santai saja.","No problem, take it easy."],
+["selamat siang","good afternoon (midday)","Selamat siang, Pak.","Good afternoon, sir."],
+["selamat sore","good afternoon (late)","Selamat sore, semuanya.","Good afternoon, everyone."],
+["selamat datang","welcome","Selamat datang di Jakarta.","Welcome to Jakarta."],
+["selamat makan","enjoy your meal","Selamat makan, semuanya!","Enjoy your meal, everyone!"],
+["selamat tidur","sleep well","Selamat tidur, sampai besok.","Sleep well, see you tomorrow."],
+["selamat jalan","safe journey (to the one leaving)","Selamat jalan, hati-hati!","Safe journey, take care!"],
+["selamat ulang tahun","happy birthday","Selamat ulang tahun, teman!","Happy birthday, my friend!"],
+["semoga berhasil","good luck","Semoga berhasil besok!","Good luck tomorrow!"],
+["senang bertemu","pleased to meet you","Senang bertemu dengan kamu.","Pleased to meet you."],
+["sampai nanti","see you later (today)","Sampai nanti sore, ya.","See you later this afternoon."],
+["sampai besok","see you tomorrow","Sampai besok pagi.","See you tomorrow morning."],
+["saya tidak mengerti","I do not understand","Maaf, saya tidak mengerti.","Sorry, I do not understand."],
+["tolong ulangi","please repeat","Tolong ulangi sekali lagi.","Please repeat that once more."],
+["pelan-pelan","slowly / take it easy","Tolong bicara pelan-pelan.","Please speak slowly."],
+["apa artinya","what does it mean","Apa artinya kata ini?","What does this word mean?"],
+["dalam bahasa Indonesia","in Indonesian","Apa ini dalam bahasa Indonesia?","What is this in Indonesian?"],
+["sebentar","a moment / just a second","Tunggu sebentar, ya.","Wait a moment, please."],
+["boleh minta","may I have","Boleh minta bon?","May I have the bill?"],
+["saya mau","I want / I would like","Saya mau yang ini.","I would like this one."],
+["yang ini","this one","Saya ambil yang ini.","I will take this one."],
+["yang itu","that one","Yang itu lebih murah.","That one is cheaper."],
+["bisa lebih murah","can it be cheaper","Bisa lebih murah sedikit?","Can it be a bit cheaper?"],
+["berapa lama","how long","Berapa lama dari sini?","How long is it from here?"],
+["berapa jauh","how far","Berapa jauh ke pantai?","How far is it to the beach?"],
+["kira-kira","roughly / about","Kira-kira berapa lama lagi?","Roughly how much longer?"],
+["tidak usah","no need / do not bother","Tidak usah, terima kasih.","No need, thank you."],
+["sudah cukup","that's enough","Sudah cukup, terima kasih.","That is enough, thank you."],
+["belum tahu","do not know yet","Saya belum tahu.","I do not know yet."],
+["jangan khawatir","do not worry","Jangan khawatir, masih ada waktu.","Do not worry, there is still time."],
+["mungkin nanti","maybe later","Mungkin nanti saja.","Maybe later then."],
+["lain kali","another time","Lain kali kita coba lagi.","Another time we will try again."],
+["kalau bisa","if possible","Kalau bisa, besok pagi.","If possible, tomorrow morning."],
+["saya setuju","I agree","Saya setuju dengan kamu.","I agree with you."],
+["menurut saya","in my opinion","Menurut saya itu terlalu mahal.","In my opinion that is too expensive."],
+["dengan senang hati","with pleasure","Dengan senang hati, tidak masalah.","With pleasure, no problem."],
+["tolong bantu saya","please help me","Tolong bantu saya sebentar.","Please help me for a moment."]
+]]
+];
+
+/* =====================================================================
+   Grammar lessons
+   lesson: {id, lvl, t, body[], ex[[id,en]], dr[[sentence, answer, english, options]]}
+   drill types are derived: options -> multiple choice, ___ -> typed gap,
+   no gap -> word-order exercise
+   ===================================================================== */
+const GRAMMAR = [
+{id:'g01',lvl:'Basics',t:'Sentences without tenses',
+ body:[
+  "Indonesian sentences run **subject - verb - object**, just like English: **Saya makan nasi.** *I eat rice.*",
+  "What Indonesian does not have: verb conjugation, articles (*a* / *the*), obligatory plurals, and no word for *is* in the present.",
+  "## One verb form for everyone",
+  "**makan** covers *eat, eats, ate, eating, eaten*. The subject never changes it: **saya makan**, **dia makan**, **mereka makan**.",
+  "## No a / the",
+  "**Saya beli buku.** is *I bought a book* or *I bought the book* - context decides. Add **ini** or **itu** when you need to be specific.",
+  "## Adjectives and nouns need no verb",
+  "**Kopinya panas.** *The coffee is hot.* **Dia guru.** *She is a teacher.* Never insert a word for *is*.",
+  "Time comes from small words like **kemarin** *yesterday*, **besok** *tomorrow*, **sudah** *already* - see the lesson on time markers."
+ ],
+ ex:[
+  ["Saya makan nasi.","I eat rice. / I am eating rice."],
+  ["Dia guru bahasa Inggris.","She is an English teacher."],
+  ["Kopinya panas.","The coffee is hot."],
+  ["Kemarin saya makan di warung.","Yesterday I ate at a warung."],
+  ["Kami tinggal di Berlin.","We live in Berlin."],
+  ["Mereka beli mobil baru.","They bought a new car."]
+ ],
+ dr:[
+  ["Saya ___ nasi goreng.","makan","I am eating fried rice.",""],
+  ["Kopinya ___.","panas","The coffee is hot.","panas / adalah panas / ada panas"],
+  ["Kemarin kami ___ di warung.","makan","Yesterday we ate at a warung.",""],
+  ["Saya ___ di Berlin.","tinggal","I live in Berlin.",""],
+  ["Dia ___ kopi setiap pagi.","minum","He drinks coffee every morning.",""],
+  ["Mereka beli mobil baru.","","They bought a new car.",""]
+ ]},
+
+{id:'g02',lvl:'Basics',t:'Pronouns and who you are talking to',
+ body:[
+  "| saya | *I* - neutral and always safe",
+  "| aku | *I* - close friends, family, song lyrics",
+  "| kamu | *you* - informal",
+  "| Anda | *you* - formal, written, strangers",
+  "| dia | *he* or *she* - no gender",
+  "| kami | *we* - not including the listener",
+  "| kita | *we* - including the listener",
+  "| kalian | *you* - plural",
+  "| mereka | *they*",
+  "## kami versus kita",
+  "This is the one English speakers keep getting wrong. **Kami** shuts the listener out, **kita** pulls them in. **Kami tinggal di Berlin.** *We live in Berlin (you don't).* **Kita pergi sekarang.** *Let's go - you and me.*",
+  "## Possessives",
+  "The owner follows the noun: **buku saya** *my book*, **rumah dia** *his house*. Short forms glue on: **bukuku**, **bukumu**, **bukunya**.",
+  "## Names instead of you",
+  "Using a name or title is politer than **kamu**: **Ibu mau minum apa?** *What would you like to drink, madam?*"
+ ],
+ ex:[
+  ["Kami tinggal di Berlin.","We live in Berlin (but not you)."],
+  ["Kita pergi sekarang.","Let's go now (you and me)."],
+  ["Ini buku saya.","This is my book."],
+  ["Bukunya ada di meja.","His book is on the table."],
+  ["Anda bisa duduk di sini.","You may sit here."],
+  ["Mereka teman kami.","They are our friends."]
+ ],
+ dr:[
+  ["___ pergi sekarang, ya!","Kita","Let's go now - you and me!","Kita / Kami"],
+  ["___ tinggal di Berlin, kamu di Hamburg.","Kami","We live in Berlin, you in Hamburg.","Kami / Kita"],
+  ["Ini buku ___.","saya","This is my book.",""],
+  ["Teman ___ dari Jerman.","saya","My friend is from Germany.",""],
+  ["Mereka teman ___.","kami","They are our friends (not yours).","kami / kita"],
+  ["Anda bisa duduk di sini.","","You may sit here.",""]
+ ]},
+
+{id:'g03',lvl:'Basics',t:'Noun phrases: order and possession',
+ body:[
+  "Indonesian puts the **head noun first** and everything describing it after: **rumah besar** *big house*, **mobil merah** *red car*, **buku saya** *my book*. Exactly backwards from English.",
+  "## ini and itu come last",
+  "**buku ini** *this book*, **rumah itu** *that house*. With an adjective too: **rumah besar itu** *that big house*.",
+  "## Stacking order",
+  "noun - adjective - owner - ini/itu: **mobil merah saya** *my red car*.",
+  "## Noun plus noun",
+  "Two nouns side by side read as *X of Y*: **kamar hotel** *hotel room*, **kunci kamar** *room key*, **guru bahasa** *language teacher*.",
+  "## -nya as a quiet 'the'",
+  "In speech **-nya** often just marks something both of you already know about: **Kopinya panas.** *The coffee is hot.* **Harganya mahal.** *The price is high.*"
+ ],
+ ex:[
+  ["rumah besar","a big house"],
+  ["buku ini","this book"],
+  ["rumah besar itu","that big house"],
+  ["mobil merah saya","my red car"],
+  ["kunci kamar","the room key"],
+  ["Harganya mahal.","The price is expensive."]
+ ],
+ dr:[
+  ["___ sangat mahal.","Mobil ini","This car is very expensive.","Mobil ini / Ini mobil"],
+  ["Dia tinggal di ___.","rumah besar itu","She lives in that big house.","rumah besar itu / itu rumah besar / besar rumah itu"],
+  ["Ini ___.","kunci kamar","This is the room key.","kunci kamar / kamar kunci"],
+  ["Buku ___ bagus sekali.","itu","That book is very good.",""],
+  ["Saya suka ___ ini.","buku","I like this book.",""],
+  ["mobil merah saya","","my red car",""]
+ ]},
+
+{id:'g04',lvl:'Basics',t:'Time markers instead of tenses',
+ body:[
+  "Verbs never change for time. You add one small word in front instead.",
+  "| sudah | already, have done it",
+  "| belum | not yet",
+  "| sedang | in the middle of doing it",
+  "| akan | will",
+  "| masih | still",
+  "| baru saja | just now",
+  "| pernah | have ever, have once",
+  "| tadi | earlier today",
+  "They all go **before the verb**: **Saya sudah makan.** *I have already eaten.*",
+  "## sudah and belum are a pair",
+  "*Sudah makan?* - *Belum.* *Eaten yet?* - *Not yet.* Never answer that question with **tidak**; that would mean you refuse to eat at all.",
+  "## akan is often left out",
+  "A time word is enough on its own: **Besok saya ke Jakarta.** *Tomorrow I'll go to Jakarta.*"
+ ],
+ ex:[
+  ["Saya sudah makan.","I have already eaten."],
+  ["Dia belum datang.","He has not come yet."],
+  ["Kami sedang makan.","We are eating right now."],
+  ["Besok saya akan ke Jakarta.","Tomorrow I will go to Jakarta."],
+  ["Dia masih di kantor.","He is still at the office."],
+  ["Saya pernah ke Bali.","I have been to Bali before."]
+ ],
+ dr:[
+  ["Saya ___ makan, terima kasih.","sudah","I have already eaten, thank you.","sudah / belum / akan"],
+  ["Dia ___ datang. Kita tunggu.","belum","He has not come yet. Let's wait.","belum / tidak / sudah"],
+  ["Kami ___ makan. Nanti saya telepon.","sedang","We are eating right now. I'll call later.","sedang / sudah / pernah"],
+  ["Dia ___ di kantor sampai jam tujuh.","masih","He is still at the office until seven.","masih / sudah / belum"],
+  ["Saya ___ ke Bali dua kali.","pernah","I have been to Bali twice.","pernah / sedang / akan"],
+  ["Besok saya akan ke Jakarta.","","Tomorrow I will go to Jakarta.",""]
+ ]},
+
+{id:'g05',lvl:'Basics',t:'Four ways to say no',
+ body:[
+  "Which *no* you need depends on what you are denying.",
+  "| tidak | verbs and adjectives",
+  "| bukan | nouns and pronouns",
+  "| belum | not yet",
+  "| jangan | don't - for commands",
+  "| tidak ada | there isn't any",
+  "**Saya tidak tahu.** *(verb)* - **Dia bukan guru.** *(noun)* - **Belum selesai.** *(not yet)* - **Jangan lupa!** *(don't forget)*",
+  "## bukan also corrects",
+  "Use **bukan** to fix a wrong assumption: **Bukan saya, dia!** *Not me - him!* A tag **bukan?** at the end means *isn't it?*",
+  "## Casual speech",
+  "**tidak** becomes **nggak** or **tak** in conversation, and *there isn't* becomes **nggak ada**. Fine to recognise, but **tidak** is always safe to say."
+ ],
+ ex:[
+  ["Saya tidak tahu.","I don't know."],
+  ["Kopinya tidak panas.","The coffee is not hot."],
+  ["Dia bukan guru.","He is not a teacher."],
+  ["Laporannya belum selesai.","The report is not finished yet."],
+  ["Jangan lupa kuncinya!","Don't forget the key!"],
+  ["Tidak ada masalah.","There is no problem."]
+ ],
+ dr:[
+  ["Saya ___ tahu jalannya.","tidak","I don't know the way.","tidak / bukan / jangan"],
+  ["Dia ___ guru, dia dokter.","bukan","He is not a teacher, he is a doctor.","bukan / tidak / belum"],
+  ["Laporannya ___ selesai.","belum","The report is not finished yet.","belum / bukan / jangan"],
+  ["___ lupa kuncinya!","Jangan","Don't forget the key!","Jangan / Tidak / Bukan"],
+  ["Makanannya ___ pedas.","tidak","The food is not spicy.","tidak / bukan"],
+  ["Tidak ada masalah.","","There is no problem.",""]
+ ]},
+
+{id:'g06',lvl:'Basics',t:'Asking questions',
+ body:[
+  "A yes/no question can be the plain statement with a rising tone: **Kamu sudah makan?** Putting **apakah** in front makes it formal: **Apakah Anda sudah makan?**",
+  "| apa | what",
+  "| siapa | who",
+  "| di mana / ke mana / dari mana | where / where to / where from",
+  "| kapan | when",
+  "| kenapa, mengapa | why",
+  "| bagaimana | how",
+  "| berapa | how much, how many",
+  "| yang mana | which one",
+  "## Question words stay put",
+  "They usually sit where the answer would sit: **Kamu mau minum apa?** *What do you want to drink?* Moving it to the front with **yang** also works: **Apa yang kamu mau?**",
+  "## Tags",
+  "**ya?** and **kan?** ask for agreement: **Enak, kan?** *Tasty, isn't it?*"
+ ],
+ ex:[
+  ["Kamu sudah makan?","Have you eaten?"],
+  ["Apakah Anda sudah makan?","Have you eaten? (formal)"],
+  ["Ini apa?","What is this?"],
+  ["Kamu mau minum apa?","What do you want to drink?"],
+  ["Di mana kamar mandi?","Where is the bathroom?"],
+  ["Berapa harganya?","How much does it cost?"],
+  ["Enak, kan?","Tasty, isn't it?"]
+ ],
+ dr:[
+  ["___ harganya?","Berapa","How much does it cost?","Berapa / Apa / Bagaimana"],
+  ["___ kamar mandi?","Di mana","Where is the bathroom?","Di mana / Ke mana / Dari mana"],
+  ["Kamu mau minum ___?","apa","What do you want to drink?",""],
+  ["___ nama kamu?","Siapa","What is your name?","Siapa / Apa / Berapa"],
+  ["___ kamu datang? Besok atau Senin?","Kapan","When are you coming? Tomorrow or Monday?","Kapan / Berapa / Kenapa"],
+  ["___ dia marah?","Kenapa","Why is he angry?","Kenapa / Bagaimana / Siapa"]
+ ]},
+
+{id:'g17',lvl:'Basics',t:'Giving orders and making requests',
+ body:[
+  "A command is the bare verb - nothing added, no pronoun in front: **Makan!** *Eat!* **Berhenti!** *Stop!* On its own that is blunt, so in real life a softener almost always comes first.",
+  "| tolong | asking a favour - Tolong tutup pintunya.",
+  "| silakan | inviting someone - Silakan masuk.",
+  "| coba | try, have a go - Coba sambal ini.",
+  "| mari, ayo | let's - Ayo makan!",
+  "| jangan | don't - Jangan lupa!",
+  "| mohon | formal, mostly written - Mohon tunggu di sini.",
+  "## me- verbs drop the prefix",
+  "The dictionary form loses its **me-** when you order someone about: **membuka** gives **Buka petanya!**, **membaca** gives **Baca ini!**, **mengambil** gives **Ambil garpunya!** Verbs built on **ber-** keep it: **Berhenti di depan hotel.**",
+  "## -lah turns an order into a nudge",
+  "**Duduk** *sit* becomes **Duduklah** *do sit*; **Makan** becomes **Makanlah**. A **ya** on the end does the same work in speech: **Tunggu di sini, ya.**",
+  "## Signs command nobody",
+  "Public notices use the **di-** passive instead of ordering a person: **Dilarang merokok.** *Smoking is forbidden.* **Dilarang parkir.** *No parking.*",
+  "- **tolong** asks *you* for something; **silakan** gives *the other person* permission. Mixing them up is the classic mistake."
+ ],
+ ex:[
+  ["Tolong tutup pintunya.","Please close the door."],
+  ["Silakan masuk.","Please come in."],
+  ["Coba sambal ini.","Try this chilli sauce."],
+  ["Ayo makan, saya sudah lapar!","Let's eat, I am already hungry!"],
+  ["Jangan lupa kuncinya!","Don't forget the key!"],
+  ["Makanlah dulu.","Do eat first."],
+  ["Dilarang merokok.","Smoking is forbidden."]
+ ],
+ dr:[
+  ["___ tutup pintunya.","Tolong","Please close the door.","Tolong / Silakan / Jangan"],
+  ["___ masuk, Pak.","Silakan","Please come in, sir.","Silakan / Tolong / Ayo"],
+  ["___ lupa paspor kamu!","Jangan","Don't forget your passport!","Jangan / Tidak / Bukan"],
+  ["___ makan, saya sudah lapar!","Ayo","Let's eat, I am already hungry!","Ayo / Mohon / Jangan"],
+  ["___ petanya!","Buka","Open the map!","Buka / Membuka / Dibuka"],
+  ["Coba ___ ini, enak sekali.","makan","Try eating this, it is very tasty.",""],
+  ["Jangan lupa kuncinya!","","Don't forget the key!",""]
+ ]},
+
+{id:'g18',lvl:'Basics',t:'Useful patterns to say anything',
+ body:[
+  "The fastest way to speak is not memorising sentences - it is learning a handful of **frames** and dropping your own words into the slot. Ten frames and five hundred words beat five hundred memorised sentences.",
+  "| Boleh minta ___? | May I have ___? - asking for a thing",
+  "| Di mana ___? | Where is ___?",
+  "| Saya mau ___ | I want / I would like ___",
+  "| Ada ___? | Is there ___? Do you have ___?",
+  "| Berapa ___? | How much / how many ___?",
+  "| Bisa ___? | Can it / can you ___?",
+  "| Tolong ___ | Please do ___",
+  "| Saya tidak ___ | I do not ___",
+  "## The slot takes anything",
+  "One frame is a whole family of sentences: **Boleh minta bon?**, **Boleh minta air putih?**, **Boleh minta handuk lagi?** Learn the frame once, then swap the noun. Every word in your decks is a slot filler.",
+  "## Politeness lives in the frame",
+  "**Boleh minta ___?** is softer than **Saya mau ___**, and **Bisa ___?** is softer still. A **ya** or **tolong** on the end softens any of them: **Satu air putih, ya.**",
+  "## Two that save you constantly",
+  "**Saya tidak mengerti.** *I do not understand.* and **Tolong ulangi, pelan-pelan.** *Please repeat, slowly.* Learn these two before anything else - they buy you time in every conversation.",
+  "- Frames are why **yang** (lesson: yang - the connector) is worth the effort: **yang ini** *this one* and **yang itu** *that one* fill a slot when you do not know the word for the thing."
+ ],
+ ex:[
+  ["Boleh minta bon?","May I have the bill?"],
+  ["Di mana kamar mandi?","Where is the bathroom?"],
+  ["Saya mau pesan dua porsi.","I would like to order two portions."],
+  ["Ada kamar kosong malam ini?","Are there any rooms free tonight?"],
+  ["Berapa satu kilo mangga?","How much is a kilo of mangoes?"],
+  ["Bisa lebih murah?","Can it be cheaper?"],
+  ["Saya tidak mengerti, tolong ulangi.","I do not understand, please repeat."]
+ ],
+ dr:[
+  ["Boleh ___ bon?","minta","May I have the bill?",""],
+  ["___ kamar mandi?","Di mana","Where is the bathroom?","Di mana / Berapa / Ada"],
+  ["___ satu kilo mangga?","Berapa","How much is a kilo of mangoes?","Berapa / Apa / Ada"],
+  ["___ kamar kosong malam ini?","Ada","Are there any rooms free tonight?","Ada / Apa / Bukan"],
+  ["Saya ___ pesan dua porsi.","mau","I would like to order two portions.",""],
+  ["Saya ___ mengerti.","tidak","I do not understand.","tidak / bukan / belum"],
+  ["Bisa lebih murah?","","Can it be cheaper?",""]
+ ]},
+
+{id:'g07',lvl:'Everyday structures',t:'Plurals and doubling',
+ body:[
+  "A bare noun can be one or many. **buku** is *book* or *books* - you only mark the plural when it actually matters.",
+  "## Three ways to show plural",
+  "- a number or quantity word: **dua buku**, **banyak orang**",
+  "- doubling the noun: **buku-buku** *books*, **anak-anak** *children*",
+  "- **para** in front of people: **para tamu** *the guests*",
+  "Never double a noun that already carries a number. Say **dua anak**, not *dua anak-anak*.",
+  "## Doubling does other jobs too",
+  "- variety: **buah-buahan** *all sorts of fruit*",
+  "- casual, aimless or repeated action: **jalan-jalan** *go for a stroll*, **makan-makan** *have a bite together*",
+  "- intensity: **pagi-pagi** *bright and early*"
+ ],
+ ex:[
+  ["Ada banyak orang di pasar.","There are many people at the market."],
+  ["Buku-buku itu mahal.","Those books are expensive."],
+  ["Anak-anak sudah tidur.","The children are already asleep."],
+  ["dua anak","two children"],
+  ["Kami jalan-jalan di kota.","We strolled around town."],
+  ["Dia bangun pagi-pagi.","He got up bright and early."]
+ ],
+ dr:[
+  ["___ itu mahal.","Buku-buku","Those books are expensive.","Buku-buku / Dua buku-buku / Para buku"],
+  ["Ada ___ orang di pasar.","banyak","There are many people at the market.",""],
+  ["___ sudah tidur.","Anak-anak","The children are already asleep.","Anak-anak / Dua anak-anak / Para anak-anak"],
+  ["Saya punya ___ anak.","dua","I have two children.",""],
+  ["Kami ___ di kota.","jalan-jalan","We strolled around town.",""],
+  ["Dia bangun pagi-pagi.","","He got up bright and early.",""]
+ ]},
+
+{id:'g08',lvl:'Everyday structures',t:'Prepositions',
+ body:[
+  "| di | at, in, on - a place",
+  "| ke | to - a direction",
+  "| dari | from",
+  "| pada | at - times, or in front of a person",
+  "| kepada | to - a person",
+  "| untuk | for",
+  "| dengan | with, by means of",
+  "| tentang | about",
+  "| sampai | until",
+  "| oleh | by - in passive sentences",
+  "**di, ke, dari** carry most of the load: **di rumah** *at home*, **ke kantor** *to the office*, **dari Jerman** *from Germany*.",
+  "## Mind the space",
+  "**di rumah** with a space is *at home*, but **dibaca** glued together is *is read* - the passive prefix. Same trap with **ke**.",
+  "## Positions inside places",
+  "Add a position word after **di**: **di atas meja** *on the table*, **di dalam kamar** *inside the room*, **di sebelah bank** *next to the bank*, **di depan hotel** *in front of the hotel*.",
+  "## pada versus di",
+  "**pada** is for times and for people: **pada hari Senin**, **pada saya**."
+ ],
+ ex:[
+  ["Saya di rumah.","I am at home."],
+  ["Kami pergi ke kantor.","We are going to the office."],
+  ["Dia dari Jerman.","He is from Germany."],
+  ["Kunci ada di atas meja.","The key is on the table."],
+  ["Ini untuk kamu.","This is for you."],
+  ["Saya ke pasar dengan sepeda.","I go to the market by bicycle."]
+ ],
+ dr:[
+  ["Saya tinggal ___ Berlin.","di","I live in Berlin.","di / ke / dari"],
+  ["Kami pergi ___ kantor.","ke","We are going to the office.","ke / di / pada"],
+  ["Dia datang ___ Jakarta.","dari","He comes from Jakarta.","dari / di / untuk"],
+  ["Kuncinya ada ___ meja.","di atas","The key is on the table.","di atas / di dalam / ke atas"],
+  ["Ini ___ kamu.","untuk","This is for you.","untuk / dengan / tentang"],
+  ["Saya ke pasar ___ sepeda.","dengan","I go to the market by bicycle.","dengan / di / oleh"]
+ ]},
+
+{id:'g09',lvl:'Everyday structures',t:'Can, may, must, want',
+ body:[
+  "| bisa, dapat | can, be able to",
+  "| boleh | may, be allowed to",
+  "| harus, mesti | must, have to",
+  "| mau | want to - and often just *going to*",
+  "| ingin | would like - softer, more formal",
+  "| perlu | need to",
+  "| suka | like to",
+  "All of them sit straight in front of the verb: **Saya bisa membantu.** *I can help.*",
+  "## Asking permission",
+  "**Boleh saya ...?** is the standard polite opener: **Boleh saya masuk?** *May I come in?* You will also hear **Bisa minta ...?** *Could I have ...?*",
+  "## Saying no to a modal",
+  "**tidak** goes in front of it: **Saya tidak bisa datang.** *I can't come.* For *must not* use **tidak boleh**."
+ ],
+ ex:[
+  ["Saya bisa membantu kamu.","I can help you."],
+  ["Boleh saya masuk?","May I come in?"],
+  ["Kita harus cepat.","We have to hurry."],
+  ["Kamu mau minum apa?","What do you want to drink?"],
+  ["Saya tidak bisa datang.","I can't come."],
+  ["Kamu tidak boleh merokok di sini.","You must not smoke here."]
+ ],
+ dr:[
+  ["___ saya masuk?","Boleh","May I come in?","Boleh / Harus / Mau"],
+  ["Kita ___ cepat, keretanya jam tujuh.","harus","We have to hurry, the train is at seven.","harus / boleh / suka"],
+  ["Saya ___ bisa datang besok.","tidak","I can't come tomorrow.","tidak / bukan / jangan"],
+  ["Saya ___ membantu kamu.","bisa","I can help you.",""],
+  ["Kamu ___ minum apa?","mau","What do you want to drink?",""],
+  ["Kamu tidak boleh merokok di sini.","","You must not smoke here.",""]
+ ]},
+
+{id:'g10',lvl:'Everyday structures',t:'Counting things',
+ body:[
+  "Numbers go **before** the noun: **dua buku** *two books*.",
+  "## se- means one",
+  "**satu** shrinks to **se-** and glues on: **sepuluh** *10*, **seribu** *1000*, **seorang teman** *a friend*, **secangkir kopi** *a cup of coffee*.",
+  "## Counting words",
+  "| orang | people",
+  "| buah | things, objects",
+  "| ekor | animals",
+  "| helai, lembar | flat things - paper, cloth",
+  "| batang | long things - pens, cigarettes",
+  "The pattern is number - counter - noun: **tiga orang guru** *three teachers*, **dua buah rumah** *two houses*, **seekor kucing** *a cat*. Everyday speech happily drops the counter: **tiga guru** is fine.",
+  "## Bigger numbers",
+  "**sebelas** 11, **dua belas** 12, **dua puluh** 20, **dua puluh satu** 21, **seratus** 100, **seribu** 1000, **sepuluh ribu** 10 000, **satu juta** a million."
+ ],
+ ex:[
+  ["dua buku","two books"],
+  ["tiga orang guru","three teachers"],
+  ["seekor kucing","a cat"],
+  ["Harganya dua puluh ribu rupiah.","It costs twenty thousand rupiah."],
+  ["Saya mau secangkir kopi.","I would like a cup of coffee."],
+  ["Kamar nomor dua belas.","Room number twelve."]
+ ],
+ dr:[
+  ["Ada ___ orang di ruangan itu.","tiga","There are three people in that room.",""],
+  ["Saya punya ___ kucing.","seekor","I have one cat.","seekor / sebuah / seorang"],
+  ["Dia ___ teman saya.","seorang","He is a friend of mine.","seorang / sebuah / seekor"],
+  ["Harganya ___ ribu rupiah.","dua puluh","It costs twenty thousand rupiah.",""],
+  ["Saya mau ___ kopi.","secangkir","I would like a cup of coffee.",""],
+  ["Kamar nomor dua belas.","","Room number twelve.",""]
+ ]},
+
+{id:'g11',lvl:'Everyday structures',t:'yang - the connector',
+ body:[
+  "**yang** glues a description onto a noun. Think *the one that*, *which*, *who*.",
+  "## Picking one out",
+  "**Saya mau yang besar.** *I want the big one.* **Yang mana?** *Which one?*",
+  "## Whole clauses",
+  "**orang yang tinggal di sana** *the person who lives there*; **buku yang saya beli** *the book I bought*.",
+  "## When you can leave it out",
+  "A single adjective needs no **yang**: **rumah besar** is enough. Use **yang** when you are contrasting one thing with another, or when a whole clause follows: **rumah yang besar itu** *that house, the big one*.",
+  "## Set phrases worth memorising",
+  "**yang lain** *the other one*, **yang penting** *the important thing*, **yang terbaik** *the best one*, **yang mana** *which one*."
+ ],
+ ex:[
+  ["Saya mau yang besar.","I want the big one."],
+  ["Yang mana?","Which one?"],
+  ["orang yang tinggal di sana","the person who lives there"],
+  ["buku yang saya beli kemarin","the book I bought yesterday"],
+  ["Yang penting kita datang.","The important thing is that we come."],
+  ["Saya suka yang murah.","I like the cheap one."]
+ ],
+ dr:[
+  ["Saya mau ___ besar.","yang","I want the big one.",""],
+  ["Orang ___ tinggal di sana teman saya.","yang","The person who lives there is my friend.",""],
+  ["___ mana? Yang merah atau yang biru?","Yang","Which one? The red one or the blue one?",""],
+  ["Ini buku ___ saya beli kemarin.","yang","This is the book I bought yesterday.",""],
+  ["___ penting kita datang.","Yang","The important thing is that we come.",""],
+  ["Saya suka yang murah.","","I like the cheap one.",""]
+ ]},
+
+{id:'g12',lvl:'Everyday structures',t:'Comparing things',
+ body:[
+  "| lebih ... daripada | more ... than",
+  "| kurang | less",
+  "| paling ..., ter-... | the most ...",
+  "| sama ... dengan | as ... as",
+  "| se-... | as ... as - short form",
+  "| terlalu | too much",
+  "| sangat, sekali | very",
+  "**Rumah ini lebih besar daripada rumah itu.** *This house is bigger than that one.* You can drop **daripada** when the comparison is obvious.",
+  "## Superlatives, two ways",
+  "**paling** in front, or the prefix **ter-**: **paling besar** = **terbesar** *biggest*. The **ter-** form feels a little more written.",
+  "## very and too",
+  "**sangat** goes before, **sekali** goes after: **sangat mahal** = **mahal sekali** *very expensive*. Watch out for **terlalu mahal** - that is *too* expensive.",
+  "## Equal",
+  "**setinggi saya** *as tall as me*, **sama mahalnya dengan itu** *just as expensive as that*."
+ ],
+ ex:[
+  ["Rumah ini lebih besar daripada rumah itu.","This house is bigger than that one."],
+  ["Ini yang paling murah.","This is the cheapest one."],
+  ["Dia teman terbaik saya.","He is my best friend."],
+  ["Kopinya mahal sekali.","The coffee is very expensive."],
+  ["Kamarnya terlalu mahal.","The room is too expensive."],
+  ["Dia setinggi saya.","He is as tall as me."]
+ ],
+ dr:[
+  ["Rumah ini ___ besar daripada rumah itu.","lebih","This house is bigger than that one.","lebih / paling / terlalu"],
+  ["Ini yang ___ murah.","paling","This is the cheapest one.","paling / lebih / kurang"],
+  ["Kamarnya ___ mahal, saya tidak bisa bayar.","terlalu","The room is too expensive, I can't pay.","terlalu / sangat / kurang"],
+  ["Kopinya mahal ___.","sekali","The coffee is very expensive.","sekali / sangat / paling"],
+  ["Dia teman ___ saya.","terbaik","He is my best friend.",""],
+  ["Dia setinggi saya.","","He is as tall as me.",""]
+ ]},
+
+{id:'g13',lvl:'Verb forms',t:'ber- verbs',
+ body:[
+  "**ber-** builds a verb about what the subject *does* or *is*, with no object attached: **bekerja** *work*, **berjalan** *walk*, **berangkat** *depart*, **berbicara** *speak*.",
+  "## It often means 'to have'",
+  "**berkeluarga** *have a family*, **beruang** *have money*, **berwarna** *be coloured*: **Mobilnya berwarna merah.** *His car is red.*",
+  "## Three spellings to memorise",
+  "- **ber- + ajar** becomes **belajar** *study*",
+  "- **ber- + kerja** becomes **bekerja** *work*",
+  "- **ber- + renang** becomes **berenang** *swim*",
+  "The **r** drops when the root already starts with **r**; *ajar* and *kerja* are simply irregular. Everything else takes a plain **ber-**.",
+  "In relaxed speech the prefix often just falls off: **Saya kerja di Berlin.**"
+ ],
+ ex:[
+  ["Saya bekerja di perusahaan energi.","I work at an energy company."],
+  ["Dia belajar bahasa Indonesia.","She is learning Indonesian."],
+  ["Kami berenang di laut.","We swam in the sea."],
+  ["Pesawat berangkat jam lima.","The plane departs at five."],
+  ["Mobilnya berwarna merah.","His car is red."],
+  ["Dia berbicara terlalu cepat.","He speaks too fast."]
+ ],
+ dr:[
+  ["Saya ___ di perusahaan energi.","bekerja","I work at an energy company.","bekerja / berkerja / mengerja"],
+  ["Dia ___ bahasa Indonesia.","belajar","She is learning Indonesian.","belajar / berajar / mengajar"],
+  ["Kami ___ di laut.","berenang","We swim in the sea.","berenang / berrenang / merenang"],
+  ["Pesawat ___ jam lima pagi.","berangkat","The plane departs at five in the morning.",""],
+  ["Mobilnya ___ merah.","berwarna","His car is red.",""],
+  ["Dia berbicara terlalu cepat.","","He speaks too fast.",""]
+ ]},
+
+{id:'g14',lvl:'Verb forms',t:'me- verbs and the sound rules',
+ body:[
+  "**me-** builds an active verb that takes an object. The prefix changes shape to fit the first sound of the root, and sometimes swallows that sound.",
+  "| me- | before l m n r w y - **melihat**, **merasa**",
+  "| mem- | before b f v - **membaca**, **membeli**",
+  "| mem- + p | the p drops - *pakai* becomes **memakai**",
+  "| men- | before c d j - **mencari**, **mendengar**, **menjual**",
+  "| men- + t | the t drops - *tulis* becomes **menulis**",
+  "| meng- | before vowels, g, h - **mengambil**, **menggambar**",
+  "| meng- + k | the k drops - *kirim* becomes **mengirim**",
+  "| meny- + s | the s drops - *sewa* becomes **menyewa**",
+  "| menge- | one-syllable roots - *tik* becomes **mengetik**",
+  "## Why this matters more than it looks",
+  "Dictionaries list the **root**, not the me- form. Being able to strip the prefix is how you look a new verb up: **membaca** comes from *baca*, **menulis** from *tulis*, **mengirim** from *kirim*.",
+  "In casual speech the prefix is often dropped altogether: **Saya baca buku.**"
+ ],
+ ex:[
+  ["Saya membaca buku setiap malam.","I read a book every night."],
+  ["Dia menulis laporan panjang.","He is writing a long report."],
+  ["Saya sudah mengirim emailnya.","I have already sent the email."],
+  ["Kami membeli buah di pasar.","We buy fruit at the market."],
+  ["Dia mencari kuncinya.","He is looking for his key."],
+  ["Saya menyewa mobil di bandara.","I rented a car at the airport."]
+ ],
+ dr:[
+  ["Saya ___ buku setiap malam. (baca)","membaca","I read a book every night.",""],
+  ["Dia ___ laporan panjang. (tulis)","menulis","He is writing a long report.",""],
+  ["Saya sudah ___ emailnya. (kirim)","mengirim","I have already sent the email.",""],
+  ["Kami ___ buah di pasar. (beli)","membeli","We buy fruit at the market.",""],
+  ["Dia ___ kuncinya. (cari)","mencari","He is looking for his key.",""],
+  ["Saya ___ mobil di bandara. (sewa)","menyewa","I rented a car at the airport.",""],
+  ["Dia ___ sepatu baru. (pakai)","memakai","He is wearing new shoes.",""]
+ ]},
+
+{id:'g15',lvl:'Verb forms',t:'di- passive and ter-',
+ body:[
+  "## di- means it gets done",
+  "Move the object to the front and put **di-** on the verb. **Ani membaca buku** becomes **Buku dibaca oleh Ani.** *The book is read by Ani.* The doer is optional and comes in with **oleh**.",
+  "Passives are everywhere on signs: **Dilarang merokok** *smoking prohibited*, **Dijual** *for sale*.",
+  "## Careful: di as its own word",
+  "**di rumah** with a space is *at home*. **dibaca** glued together is *is read*. One space changes everything.",
+  "## ter- means it just happened, or it is in that state",
+  "No doer, often accidental: **tertidur** *fell asleep*, **terbuka** *is open*, **tersesat** *got lost*, **terbawa** *got carried off by mistake*.",
+  "**ter-** also builds superlatives, as in **terbaik** *best* and **terbesar** *biggest*."
+ ],
+ ex:[
+  ["Buku itu dibaca oleh Ani.","That book is read by Ani."],
+  ["Emailnya sudah dikirim.","The email has already been sent."],
+  ["Dilarang merokok.","Smoking is prohibited."],
+  ["Pintunya terbuka.","The door is open."],
+  ["Saya tertidur di kereta.","I fell asleep on the train."],
+  ["Kami tersesat di kota lama.","We got lost in the old town."]
+ ],
+ dr:[
+  ["Emailnya sudah ___. (kirim, passive)","dikirim","The email has already been sent.",""],
+  ["Buku itu ___ oleh Ani. (baca, passive)","dibaca","That book is read by Ani.",""],
+  ["Saya tinggal ___ rumah hari ini.","di","I am staying at home today.",""],
+  ["Pintunya ___. (it is open)","terbuka","The door is open.","terbuka / dibuka / membuka"],
+  ["Saya ___ di kereta. (fell asleep)","tertidur","I fell asleep on the train.",""],
+  ["Kami ___ di kota lama. (got lost)","tersesat","We got lost in the old town.",""],
+  ["Dilarang merokok.","","Smoking is prohibited.",""]
+ ]},
+
+{id:'g16',lvl:'Verb forms',t:'Building words from a root',
+ body:[
+  "One root grows a whole family. Recognising the frame lets you guess a new word instead of looking it up.",
+  "| peN- | the doer - **penulis** *writer*, **pembaca** *reader*, **penjual** *seller*, **pekerja** *worker*",
+  "| -an | the thing or result - **makanan** *food*, **minuman** *drink*, **bangunan** *building*",
+  "| peN-...-an | the process - **pekerjaan** *job*, **pengiriman** *delivery*, **pembayaran** *payment*",
+  "| ke-...-an | the quality or state - **kebersihan** *cleanliness*, **kesehatan** *health*, **keputusan** *decision*",
+  "| per-...-an | the place or collective - **perusahaan** *company*, **pertanyaan** *question*",
+  "The **peN-** prefix changes sound exactly like **me-** does: *tulis* gives **penulis**, *baca* gives **pembaca**, *kirim* gives **pengirim**.",
+  "## Try it on roots you already know",
+  "*kerja* gives **bekerja** *work*, **pekerja** *worker*, **pekerjaan** *job*. *jual* gives **menjual** *sell*, **penjual** *seller*, **penjualan** *sales*. *putus* gives **memutuskan** *decide*, **keputusan** *decision*."
+ ],
+ ex:[
+  ["Dia penulis buku itu.","He is the author of that book."],
+  ["Makanan Indonesia biasanya pedas.","Indonesian food is usually spicy."],
+  ["Pekerjaan saya menarik.","My job is interesting."],
+  ["Keputusan sudah dibuat.","The decision has been made."],
+  ["Perusahaan kami menjual pompa panas.","Our company sells heat pumps."],
+  ["Ada pertanyaan?","Any questions?"]
+ ],
+ dr:[
+  ["Dia ___ buku itu. (tulis - the writer)","penulis","He is the author of that book.",""],
+  ["___ Indonesia biasanya pedas. (makan - food)","Makanan","Indonesian food is usually spicy.",""],
+  ["___ saya menarik. (kerja - the job)","Pekerjaan","My job is interesting.",""],
+  ["___ sudah dibuat. (putus - the decision)","Keputusan","The decision has been made.",""],
+  ["Dia ___ di pasar. (jual - a seller)","penjual","He is a seller at the market.",""],
+  ["Ada ___? (tanya - questions)","pertanyaan","Any questions?",""]
+ ]}
+];
+
+
+/* =====================================================================
+   Storage
+   ===================================================================== */
+const KEY='bahasaTrainer.v1', DAY=86400000;
+let S=null;
+
+function defaults(){
+  return {cards:[],decks:[],lessons:[],drills:[],log:{},seeded:false,grammarSeeded:false,
+    settings:{sessionSize:20,newPerSession:8,mode:'mixed',scope:'both',decks:[],tts:true}};
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const o=JSON.parse(raw);
+      const s=Object.assign(defaults(),o);
+      s.settings=Object.assign(defaults().settings,o.settings||{});
+      return s;
+    }
+  }catch(e){ console.warn('could not read saved data',e); }
+  return defaults();
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.warn(e); } }
+
+const $=id=>document.getElementById(id);
+const uid=()=>'c'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const dayKey=(d=new Date())=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const startOfDay=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const byId=id=>S.cards.find(c=>c.id===id)||S.drills.find(d=>d.id===id);
+
+function newCard(deck,term,en,ex,exEn){
+  return {id:uid(),deck:deck,term:term,en:en,ex:ex||'',exEn:exEn||'',
+    ease:2.5,interval:0,due:Date.now(),reps:0,lapses:0,state:'new',seen:0,correct:0,created:Date.now()};
+}
+function seed(){
+  let added=0;
+  STARTER.forEach(function(entry){
+    const deck=entry[0], items=entry[1];
+    if(S.decks.indexOf(deck)<0) S.decks.push(deck);
+    items.forEach(function(it){
+      const dup=S.cards.some(c=>c.deck===deck && c.term.toLowerCase()===it[0].toLowerCase());
+      if(!dup){ S.cards.push(newCard(deck,it[0],it[1],it[2],it[3])); added++; }
+    });
+  });
+  S.seeded=true; save(); return added;
+}
+
+/* =====================================================================
+   Scheduling (SM-2 flavoured)
+   ===================================================================== */
+function schedule(c,q){
+  const now=Date.now();
+  if(q===0){
+    c.lapses=(c.lapses||0)+1;
+    c.ease=Math.max(1.3,(c.ease||2.5)-0.2);
+    c.interval=0; c.state='learning'; c.due=now+10*60000;
+  }else{
+    let iv=c.interval||0;
+    if(q===1){ c.ease=Math.max(1.3,(c.ease||2.5)-0.15); iv=iv?Math.max(1,Math.round(iv*1.2)):1; }
+    else if(q===2){ iv=iv?Math.round(iv*(c.ease||2.5)):1; }
+    else { c.ease=Math.min(3.2,(c.ease||2.5)+0.15); iv=iv?Math.round(iv*(c.ease||2.5)*1.3):3; }
+    iv=Math.min(365,Math.max(1,iv));
+    c.interval=iv; c.state='review';
+    c.due=startOfDay(now)+iv*DAY+9*3600000;
+  }
+  c.reps=(c.reps||0)+1;
+}
+function gradeCard(c,q){
+  c.seen=(c.seen||0)+1; if(q>0) c.correct=(c.correct||0)+1;
+  schedule(c,q);
+  const k=dayKey(); if(!S.log[k]) S.log[k]={reviewed:0,correct:0};
+  S.log[k].reviewed++; if(q>0) S.log[k].correct++;
+  save();
+}
+function previewIv(c,q){
+  const clone=Object.assign({},c);
+  schedule(clone,q);
+  if(clone.interval===0) return '10 min';
+  if(clone.interval===1) return '1 day';
+  return clone.interval+' days';
+}
+const isDue=c=>c.due<=Date.now();
+function stateOf(c){
+  if(!c.reps) return 'new';
+  if(c.interval>=21) return 'known';
+  if(c.interval>=1) return 'review';
+  return 'learning';
+}
+function stateLabel(c){
+  const s=stateOf(c);
+  return s==='new'?'new word':s==='learning'?'learning':s==='known'?'solid - '+c.interval+'d':'review - '+c.interval+'d';
+}
+
+/* =====================================================================
+   Answer checking
+   ===================================================================== */
+const norm=s=>String(s||'').toLowerCase().trim()
+  .replace(/[.,!?;:"'()’“”]/g,'').replace(/\s+/g,' ');
+const alts=s=>String(s||'').split(/\s*[\/;]\s*/).map(norm).filter(Boolean);
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,i)=>i), cur=new Array(n+1);
+  for(let i=1;i<=m;i++){
+    cur[0]=i;
+    for(let j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    prev=cur.slice();
+  }
+  return prev[n];
+}
+function checkAnswer(input,target){
+  const got=norm(input), list=alts(target);
+  if(!got) return 'wrong';
+  if(list.indexOf(got)>=0) return 'exact';
+  for(const a of list){ if(a.length>3 && lev(a,got)<=1) return 'typo'; }
+  return 'wrong';
+}
+
+/* =====================================================================
+   Text to speech
+   ===================================================================== */
+function speak(text){
+  if(!S.settings.tts || !window.speechSynthesis) return;
+  try{
+    const u=new SpeechSynthesisUtterance(text);
+    const v=(speechSynthesis.getVoices()||[]).find(x=>/^id/i.test(x.lang||''));
+    if(v) u.voice=v;
+    u.lang='id-ID'; u.rate=0.9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+const speakBtn=t=>'<button class="speak" data-speak="'+esc(t)+'" title="Listen">&#128266;</button>';
+
+/* =====================================================================
+   Routing
+   ===================================================================== */
+let currentView='home';
+function route(v){
+  currentView=v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.add('hidden'));
+  const el=$('view-'+v); if(el) el.classList.remove('hidden');
+  const tabFor=(v==='lesson'||v==='lessonedit')?'grammar':v;
+  document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.view===tabFor));
+  if(v==='home') renderHome();
+  if(v==='grammar') renderGrammarList();
+  if(v==='words') renderWords();
+  if(v==='stats') renderStats();
+  if(v==='add') fillDeckSelects();
+  if(v==='practice' && !session) startSession(false);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* =====================================================================
+   Home
+   ===================================================================== */
+const MODE_LABEL={mixed:'Mixed',flash:'Flashcard',choice:'Multiple choice',type:'Typing',cloze:'Sentence gap',order:'Build the sentence'};
+const MODE_NOTE={
+  mixed:'Adaptive: brand-new words are introduced as flashcards, then move on to multiple choice, then typing, then sentence gaps as they stick.',
+  flash:'See one side, recall the other, then rate yourself honestly.',
+  choice:'Pick the right translation out of four. Quick and low effort.',
+  type:'Type the Indonesian word yourself. Slower, but by far the best for retention.',
+  cloze:'Fill the missing word into an example sentence. Only words that have an example sentence appear here.'
+};
+function selectedDecks(){
+  const ds=(S.settings.decks||[]).filter(d=>S.decks.indexOf(d)>=0);
+  return ds;
+}
+function poolCards(){
+  const sel=selectedDecks();
+  return S.cards.filter(c=>!sel.length||sel.indexOf(c.deck)>=0);
+}
+function streak(){
+  let n=0; const d=new Date();
+  if(!(S.log[dayKey(d)]||{}).reviewed) d.setDate(d.getDate()-1);
+  while((S.log[dayKey(d)]||{}).reviewed>0){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function renderHome(){
+  const pool=sessionPool();
+  const due=pool.filter(c=>c.reps>0&&isDue(c)).length;
+  const fresh=pool.filter(c=>!c.reps).length;
+  $('sDue').textContent=due;
+  $('sNew').textContent=fresh;
+  $('sTotal').textContent=S.cards.length;
+  $('sGDue').textContent=S.drills.filter(d=>d.reps>0&&isDue(d)).length;
+  $('sStreak').textContent=streak();
+  document.querySelectorAll('#scopeChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.scope===(S.settings.scope||'both')));
+
+  const plan=Math.min(S.settings.sessionSize,due+Math.min(fresh,S.settings.newPerSession));
+  $('sessionBlurb').textContent = plan
+    ? plan+' cards queued · '+MODE_LABEL[S.settings.mode]+' mode'
+    : 'Nothing due — you can still practise ahead.';
+  $('btnStart').textContent = plan? 'Start →' : 'Practise ahead →';
+
+  document.querySelectorAll('#modeChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.settings.mode));
+  const gOnly=S.settings.scope==='grammar';
+  $('modeChips').classList.toggle('off',gOnly);
+  $('modeHead').textContent=gOnly
+    ? 'Practice mode — words only, not in play right now'
+    : 'Practice mode — words';
+  $('modeNote').textContent=gOnly
+    ? 'Only grammar is queued, so this setting does nothing at the moment. Grammar drills always use the exercise type they were written for.'
+    : MODE_NOTE[S.settings.mode]+
+      (S.settings.scope!=='vocab'?' Grammar drills always use the exercise type they were written for.':'');
+
+  const sel=selectedDecks();
+  $('deckChips').innerHTML =
+    '<button class="chip'+(sel.length?'':' on')+'" data-deck="">All decks</button>'+
+    S.decks.map(d=>'<button class="chip'+(sel.indexOf(d)>=0?' on':'')+'" data-deck="'+esc(d)+'">'+esc(d)+'</button>').join('');
+
+  $('setSize').value=S.settings.sessionSize;
+  $('setNew').value=S.settings.newPerSession;
+  $('setTts').checked=!!S.settings.tts;
+
+  $('deckRows').innerHTML=S.decks.map(function(d){
+    const cs=S.cards.filter(c=>c.deck===d);
+    const seen=cs.reduce((a,c)=>a+(c.seen||0),0), ok=cs.reduce((a,c)=>a+(c.correct||0),0);
+    return '<tr><td class="id-word">'+esc(d)+'</td><td>'+cs.length+'</td>'+
+      '<td>'+cs.filter(c=>!c.reps).length+'</td>'+
+      '<td>'+(cs.filter(c=>c.reps>0&&isDue(c)).length||'–')+'</td>'+
+      '<td>'+cs.filter(c=>stateOf(c)==='learning').length+'</td>'+
+      '<td>'+cs.filter(c=>stateOf(c)==='known').length+'</td>'+
+      '<td>'+(seen?Math.round(ok/seen*100)+'%':'–')+'</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">No decks yet.</td></tr>';
+
+  const vDue=S.cards.filter(c=>c.reps>0&&isDue(c)).length;
+  const gDue=S.drills.filter(d=>d.reps>0&&isDue(d)).length;
+  const badge=$('tabDue');
+  badge.textContent=vDue+gDue; badge.classList.toggle('hidden',!(vDue+gDue));
+  const gb=$('tabGDue');
+  gb.textContent=gDue; gb.classList.toggle('hidden',!gDue);
+}
+
+/* =====================================================================
+   Session
+   ===================================================================== */
+let session=null,cur=null,curMode=null,curDir='id2en',answered=false,suggested=null,curOpts=[];
+
+function buildSession(force,ids){
+  const now=Date.now();
+  if(ids&&ids.length){
+    const only=ids.map(byId).filter(Boolean);
+    if(!only.length) return null;
+    return {queue:shuffle(only.slice()).map(x=>x.id),total:only.length,done:new Set(),
+      answers:0,correct:0,started:Date.now(),trouble:{}};
+  }
+  const pool=sessionPool();
+  const due=pool.filter(x=>x.reps>0&&x.due<=now).sort((a,b)=>a.due-b.due);
+  /* draw new items at random so every session introduces a different set,
+     instead of marching through the decks in the order they were seeded */
+  const nv=shuffle(pool.filter(x=>!x.reps&&x.kind!=='grammar'));
+  const ng=shuffle(pool.filter(x=>!x.reps&&x.kind==='grammar'));
+  const cap=S.settings.newPerSession, fresh=[];
+  let i=0,j=0;
+  while(fresh.length<cap&&(i<nv.length||j<ng.length)){
+    if(i<nv.length&&(fresh.length%2===0||j>=ng.length)) fresh.push(nv[i++]);
+    else if(j<ng.length) fresh.push(ng[j++]);
+    else fresh.push(nv[i++]);
+  }
+  const items=[],d=due.slice(),n=fresh.slice();
+  while(d.length||n.length){
+    for(let k=0;k<2&&d.length;k++) items.push(d.shift());
+    if(n.length) items.push(n.shift());
+  }
+  let list=items.slice(0,S.settings.sessionSize);
+  if(!list.length&&force) list=pool.slice().sort((a,b)=>a.due-b.due).slice(0,S.settings.sessionSize);
+  if(!list.length) return null;
+  /* the most overdue cards decide WHICH items make the cut above;
+     shuffling here only changes the order they are shown in */
+  list=shuffle(list);
+  return {queue:list.map(x=>x.id),total:list.length,done:new Set(),answers:0,correct:0,
+    started:Date.now(),trouble:{}};
+}
+function startSession(force,ids){
+  session=buildSession(force,ids);
+  $('sessDone').classList.add('hidden');
+  if(!session){
+    $('sessRun').classList.add('hidden');
+    $('sessNone').classList.remove('hidden');
+    explainEmpty();
+    return;
+  }
+  $('sessNone').classList.add('hidden');
+  $('sessRun').classList.remove('hidden');
+  nextCard();
+}
+/* a word card can be built into a sentence only if its example is long enough to shuffle */
+function canBuild(c){ return !!(c.ex&&tokenize(c.ex).length>=3); }
+function pickMode(c){
+  if(c.kind==='grammar') return drillType(c);
+  const m=S.settings.mode;
+  if(m!=='mixed'){
+    if(m==='cloze'&&!c.ex) return 'type';
+    if(m==='order'&&!canBuild(c)) return c.ex?'cloze':'type';
+    return m;
+  }
+  if(!c.reps) return 'flash';
+  let pick;
+  if(c.reps<=2) pick='choice';
+  else if(c.reps<=4) pick='type';
+  else pick=c.ex?'cloze':'type';
+  if(Math.random()<0.25){
+    const pool=canBuild(c)?['choice','type','cloze','order']
+      :(c.ex?['choice','type','cloze']:['choice','type']);
+    pick=pool[Math.floor(Math.random()*pool.length)];
+  }
+  return pick;
+}
+function updateProgress(){
+  const pct=session.total?Math.round(session.done.size/session.total*100):0;
+  $('progBar').style.width=pct+'%';
+  $('progText').textContent=session.done.size+' / '+session.total+
+    (session.answers?'  ·  '+Math.round(session.correct/session.answers*100)+'%':'');
+}
+function nextCard(){
+  if(!session) return;
+  if(!session.queue.length){ endSession(); return; }
+  cur=byId(session.queue[0]);
+  if(!cur){ session.queue.shift(); return nextCard(); }
+  curMode=pickMode(cur); answered=false; suggested=null; curOpts=[];
+  curDir=(curMode==='flash'||curMode==='choice')?(Math.random()<0.5?'id2en':'en2id'):'en2id';
+  drawCard(); updateProgress();
+}
+function clozeHtml(c){
+  return esc(c.ex).replace(new RegExp(esc(c.term).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),
+    '<span class="blank">_____</span>');
+}
+function exampleBlock(c){
+  if(!c.ex) return '';
+  const rx=new RegExp('('+esc(c.term).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');
+  const s=esc(c.ex).replace(rx,'<b>$1</b>');
+  return '<div class="example">'+s+' '+speakBtn(c.ex)+(c.exEn?'<br>'+esc(c.exEn):'')+'</div>';
+}
+function grades(sug){
+  const rows=[['Again',0],['Hard',1],['Good',2],['Easy',3]];
+  const grid='<div class="grades">'+rows.map(function(r){
+    return '<button class="grade'+(sug===r[1]?' suggest':'')+'" data-q="'+r[1]+'">'+
+      '<b>'+r[0]+'</b><i>'+previewIv(cur,r[1])+'</i></button>';
+  }).join('')+'</div>';
+  /* only for words: a suspended drill could not be revived from the Words tab */
+  const know=(cur&&cur.kind!=='grammar')
+    ? '<button class="btn ghost knowbtn" id="btnKnown">I know this one &mdash; stop practising it</button>'
+    : '';
+  if(sug==null) return grid+know;
+  return '<button class="btn primary big next" id="btnNext" data-q="'+sug+'">Next &rarr;</button>'+
+    '<div class="overridelbl">or choose when to see it again</div>'+grid+know;
+}
+function hint(t){ $('hintBar').innerHTML=t; }
+
+function drawCard(){
+  if(cur.kind==='grammar'){ drawDrill(); return; }
+  const c=cur,m=curMode;
+  const meta='<div class="cardmeta"><span class="pill">'+MODE_LABEL[m]+'</span>'+
+    '<span class="pill ghost">'+esc(c.deck)+'</span>'+
+    '<span class="pill ghost">'+stateLabel(c)+'</span></div>';
+  let body='';
+  if(m==='flash'){
+    const id2en=curDir==='id2en';
+    body='<div class="ask">'+(id2en?'What does this mean?':'Say it in Indonesian')+'</div>'+
+      '<div class="prompt">'+esc(id2en?c.term:c.en)+(id2en?' '+speakBtn(c.term):'')+'</div>'+
+      '<div class="answers" id="ansArea"><button class="btn primary big" id="btnReveal" style="width:100%">Show answer</button></div>';
+    hint('<kbd>Space</kbd> reveal');
+  }else if(m==='choice'){
+    const id2en=curDir==='id2en';
+    const others=S.cards.filter(x=>x.id!==c.id&&x.deck===c.deck);
+    let pool=others.length>=3?others:S.cards.filter(x=>x.id!==c.id);
+    const label=x=>id2en?x.en:x.term;
+    const seen={}; seen[norm(label(c))]=1;
+    const picks=[];
+    shuffle(pool.slice()).forEach(function(x){
+      const k=norm(label(x));
+      if(picks.length<3&&!seen[k]){ seen[k]=1; picks.push(x); }
+    });
+    curOpts=shuffle([c].concat(picks)).map(x=>({text:label(x),ok:x.id===c.id}));
+    body='<div class="ask">'+(id2en?'What does this mean?':'Which one is Indonesian for this?')+'</div>'+
+      '<div class="prompt">'+esc(id2en?c.term:c.en)+(id2en?' '+speakBtn(c.term):'')+'</div>'+
+      '<div class="answers"><div class="opts" id="optArea">'+
+      curOpts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span>'+esc(o.text)+'</span></button>').join('')+
+      '</div></div>';
+    hint('<kbd>1</kbd>&ndash;<kbd>4</kbd> to answer');
+  }else if(m==='type'){
+    body='<div class="ask">Type it in Indonesian</div>'+
+      '<div class="prompt">'+esc(c.en)+'</div>'+
+      (c.reps<=1&&c.ex?'<div class="sub">Hint: '+esc(c.exEn||'')+'</div>':'')+
+      '<div class="answers"><div class="typewrap">'+
+      '<input type="text" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Indonesian...">'+
+      '<button class="btn primary" id="btnCheck">Check</button></div></div>';
+    hint('<kbd>Enter</kbd> to check');
+  }else if(m==='order'){
+    curTokens=shuffleTokens(c.ex); placed=[];
+    body='<div class="ask">Build the Indonesian sentence</div>'+
+      '<div class="prompt sentence">'+esc(c.exEn||c.en)+'</div>'+
+      '<div class="answers"><div class="slot" id="slot" data-ph="tap the words in order"></div>'+
+      '<div class="tokens" id="tokBank">'+
+      curTokens.map((w,i)=>'<button class="tok" data-tok="'+i+'">'+esc(w)+'</button>').join('')+
+      '</div><div class="row" style="margin-top:14px">'+
+      '<button class="btn primary" id="btnCheck">Check</button>'+
+      '<button class="btn ghost" id="btnClear">Clear</button></div></div>';
+    hint('Tap a word to place it, tap it again in the line to take it back');
+  }else{
+    body='<div class="ask">Fill the gap</div>'+
+      '<div class="prompt sentence">'+clozeHtml(c)+'</div>'+
+      '<div class="sub">'+esc(c.exEn||'')+' &middot; missing word: <b>'+esc(c.en)+'</b></div>'+
+      '<div class="answers"><div class="typewrap">'+
+      '<input type="text" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing word...">'+
+      '<button class="btn primary" id="btnCheck">Check</button></div></div>';
+    hint('<kbd>Enter</kbd> to check');
+  }
+  $('qcard').innerHTML=meta+body;
+  const ti=$('typeIn'); if(ti) ti.focus();
+}
+
+function reveal(){
+  if(answered) return;
+  answered=true;
+  const c=cur, id2en=curDir==='id2en';
+  $('ansArea').innerHTML=
+    '<div class="feedback"><div class="reveal">'+esc(id2en?c.en:c.term)+(id2en?'':' '+speakBtn(c.term))+'</div>'+
+    '<div class="small muted">'+esc(id2en?c.term:c.en)+'</div>'+exampleBlock(c)+'</div>'+grades(null);
+  hint('<kbd>1</kbd> again &middot; <kbd>2</kbd> hard &middot; <kbd>3</kbd> good &middot; <kbd>4</kbd> easy');
+}
+function pickOpt(i){
+  if(answered||!curOpts[i]) return;
+  answered=true;
+  const c=cur, ok=curOpts[i].ok;
+  suggested=ok?2:0;
+  document.querySelectorAll('#optArea .opt').forEach(function(b,j){
+    b.disabled=true;
+    if(curOpts[j].ok) b.classList.add('right');
+    else if(j===i) b.classList.add('wrong');
+  });
+  const fb=document.createElement('div');
+  fb.innerHTML=feedbackHtml(ok,ok?'Correct!':'Not quite',c,'')+grades(suggested);
+  $('qcard').appendChild(fb);
+  if(ok&&S.settings.tts) speak(speakTextOf(c));
+  hint('<b>Next</b> or <kbd>Enter</kbd> to continue');
+}
+function submitTyped(){
+  if(answered) return;
+  const inp=$('typeIn'); if(!inp||!inp.value.trim()) return;
+  answered=true;
+  const c=cur, val=inp.value;
+  const verdict=checkAnswer(val,c.kind==='grammar'?c.a:c.term);
+  suggested=verdict==='exact'?2:verdict==='typo'?1:0;
+  inp.disabled=true; inp.blur();
+  const btn=$('btnCheck'); if(btn) btn.disabled=true;
+  const good=verdict!=='wrong';
+  const title=verdict==='exact'?'Correct!':verdict==='typo'?'Almost — small typo':'Not quite';
+  const fb=document.createElement('div');
+  fb.innerHTML=feedbackHtml(good,title,c,verdict==='exact'?'':val)+grades(suggested);
+  $('qcard').appendChild(fb);
+  if(good&&S.settings.tts) speak(speakTextOf(c));
+  hint('<b>Next</b> or <kbd>Enter</kbd> to continue &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> to override');
+}
+function applyGrade(q){
+  if(!answered||!session||q<0||q>3) return;
+  gradeCard(cur,q);
+  const id=session.queue.shift();
+  session.answers++; if(q>0) session.correct++;
+  if(q===0){
+    session.trouble[id]=(session.trouble[id]||0)+1;
+    session.queue.splice(Math.min(3,session.queue.length),0,id);
+  }else session.done.add(id);
+  answered=false;
+  nextCard();
+}
+function endSession(){
+  const s=session; session=null;
+  $('sessRun').classList.add('hidden');
+  $('sessNone').classList.add('hidden');
+  $('sessDone').classList.remove('hidden');
+  if(!s) return;
+  const mins=Math.max(1,Math.round((Date.now()-s.started)/60000));
+  const acc=s.answers?Math.round(s.correct/s.answers*100):0;
+  $('doneLine').textContent=s.done.size+' words reviewed · '+s.answers+' answers · '+acc+'% correct · '+mins+' min';
+  const ids=Object.keys(s.trouble).sort((a,b)=>s.trouble[b]-s.trouble[a]);
+  $('doneTrouble').innerHTML=ids.length?
+    '<h2>Worth another look</h2><div class="tablewrap"><table><thead><tr><th>Indonesian</th><th>English</th><th>Missed</th></tr></thead><tbody>'+
+    ids.map(function(id){const c=byId(id); if(!c) return '';
+      return '<tr><td class="id-word">'+esc(itemFront(c))+'</td><td>'+esc(itemBack(c))+'</td><td>'+s.trouble[id]+'×</td></tr>';}).join('')+
+    '</tbody></table></div>':'';
+  renderHome();
+}
+
+/* =====================================================================
+   Words
+   ===================================================================== */
+let editingId=null;
+function renderWords(){
+  fillDeckFilter();
+  const q=norm($('q').value), fd=$('fDeck').value, fs=$('fState').value;
+  let list=S.cards.filter(function(c){
+    if(fd&&c.deck!==fd) return false;
+    if(fs){
+      if(fs==='due'&&!(c.reps>0&&isDue(c))) return false;
+      else if(fs==='marked'&&!c.known) return false;
+      else if(fs==='hard'&&(c.lapses||0)<2) return false;
+      else if(['new','learning','review','known'].indexOf(fs)>=0&&stateOf(c)!==fs) return false;
+    }
+    if(q&&!(norm(c.term).indexOf(q)>=0||norm(c.en).indexOf(q)>=0||norm(c.ex).indexOf(q)>=0)) return false;
+    return true;
+  });
+  list=list.sort((a,b)=>a.deck.localeCompare(b.deck)||a.term.localeCompare(b.term));
+  const marked=S.cards.filter(c=>c.known).length;
+  $('wordCount').textContent=list.length+' of '+S.cards.length+' words'+
+    (marked?' · '+marked+' marked as known and out of practice':'');
+  $('wordRows').innerHTML=list.slice(0,600).map(function(c){
+    const st=stateOf(c);
+    const pill=st==='known'?'pill good':st==='new'?'pill ghost':'pill';
+    const dueTxt=!c.reps?'–':isDue(c)?'now':new Date(c.due).toLocaleDateString();
+    const acc=c.seen?Math.round(c.correct/c.seen*100)+'%':'–';
+    return '<tr data-id="'+c.id+'" class="'+(c.known?'knownrow':'')+'" style="cursor:pointer">'+
+      '<td class="id-word">'+esc(c.term)+'</td><td>'+esc(c.en)+'</td>'+
+      '<td class="small muted">'+esc(c.deck)+'</td>'+
+      '<td>'+(c.known
+        ? '<span class="pill good">known</span>'
+        : '<span class="'+pill+'">'+stateLabel(c)+'</span>')+'</td>'+
+      '<td class="small">'+(c.known?'–':dueTxt)+'</td><td class="small">'+acc+'</td>'+
+      '<td style="text-align:right;white-space:nowrap">'+
+      '<button class="rowtoggle'+(c.known?' on':'')+'" data-known="'+c.id+'" title="'+
+      (c.known?'Put this word back into practice':'I know this — take it out of practice')+
+      '">&#10003;</button> '+
+      '<button class="btn icon" data-del="'+c.id+'" title="Delete">&#10005;</button></td></tr>';
+  }).join('')||'<tr><td colspan="7" class="muted">Nothing matches.</td></tr>';
+}
+function fillDeckFilter(){
+  const sel=$('fDeck'), keep=sel.value;
+  sel.innerHTML='<option value="">All decks</option>'+S.decks.map(d=>'<option>'+esc(d)+'</option>').join('');
+  sel.value=keep;
+}
+function fillDeckSelects(){
+  ['fDeckSel','bulkDeck'].forEach(function(id){
+    const sel=$(id), keep=sel.value;
+    sel.innerHTML=S.decks.map(d=>'<option>'+esc(d)+'</option>').join('')||'<option value="">(no deck yet)</option>';
+    if(keep) sel.value=keep;
+  });
+}
+function startEdit(id){
+  const c=byId(id); if(!c) return;
+  editingId=id;
+  fillDeckSelects();
+  $('addTitle').textContent='Edit word';
+  $('fTerm').value=c.term; $('fEn').value=c.en; $('fEx').value=c.ex; $('fExEn').value=c.exEn;
+  $('fDeckSel').value=c.deck; $('fDeckNew').value='';
+  $('btnSaveWord').textContent='Save changes';
+  $('btnCancelEdit').classList.remove('hidden');
+  $('addMsg').textContent='';
+  route('add');
+}
+function cancelEdit(){
+  editingId=null;
+  $('addTitle').textContent='Add a word';
+  $('btnSaveWord').textContent='Save word';
+  $('btnCancelEdit').classList.add('hidden');
+  ['fTerm','fEn','fEx','fExEn','fDeckNew'].forEach(i=>$(i).value='');
+  $('addMsg').textContent='';
+}
+function resolveDeck(selId,newId){
+  const nu=$(newId).value.trim();
+  if(nu){
+    if(S.decks.indexOf(nu)<0){ S.decks.push(nu); save(); }
+    return nu;
+  }
+  return $(selId).value||'Ungrouped';
+}
+function saveWord(){
+  const term=$('fTerm').value.trim(), en=$('fEn').value.trim();
+  if(!term||!en){ $('addMsg').textContent='Indonesian and English are both required.'; return; }
+  const deck=resolveDeck('fDeckSel','fDeckNew');
+  if(S.decks.indexOf(deck)<0) S.decks.push(deck);
+  if(editingId){
+    const c=byId(editingId);
+    c.term=term; c.en=en; c.ex=$('fEx').value.trim(); c.exEn=$('fExEn').value.trim(); c.deck=deck;
+    save(); cancelEdit(); $('addMsg').textContent='Saved.'; renderWords(); renderHome(); return;
+  }
+  const dup=S.cards.find(c=>norm(c.term)===norm(term)&&c.deck===deck);
+  if(dup){ $('addMsg').textContent='"'+term+'" is already in '+deck+'.'; return; }
+  S.cards.push(newCard(deck,term,en,$('fEx').value.trim(),$('fExEn').value.trim()));
+  save();
+  ['fTerm','fEn','fEx','fExEn'].forEach(i=>$(i).value='');
+  $('fTerm').focus();
+  $('addMsg').textContent='Added — '+S.cards.length+' words total.';
+  fillDeckSelects(); renderHome();
+}
+function importBulk(){
+  const lines=$('bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){ $('bulkMsg').textContent='Nothing to import.'; return; }
+  const deck=resolveDeck('bulkDeck','bulkDeckNew');
+  if(S.decks.indexOf(deck)<0) S.decks.push(deck);
+  let added=0,skipped=0,bad=0;
+  lines.forEach(function(l){
+    let p=l.indexOf('|')>=0?l.split('|'):(l.indexOf('\t')>=0?l.split('\t'):l.split(' - '));
+    p=p.map(x=>x.trim());
+    if(p.length<2||!p[0]||!p[1]){ bad++; return; }
+    if(S.cards.some(c=>norm(c.term)===norm(p[0])&&c.deck===deck)){ skipped++; return; }
+    S.cards.push(newCard(deck,p[0],p[1],p[2]||'',p[3]||''));
+    added++;
+  });
+  save();
+  $('bulk').value=''; $('bulkDeckNew').value='';
+  $('bulkMsg').textContent='Imported '+added+' into '+deck+
+    (skipped?' · '+skipped+' already there':'')+(bad?' · '+bad+' lines unreadable':'')+'.';
+  fillDeckSelects(); renderHome();
+}
+
+/* =====================================================================
+   Stats
+   ===================================================================== */
+function renderStats(){
+  const t=S.log[dayKey()]||{reviewed:0,correct:0};
+  $('stToday').textContent=t.reviewed;
+  $('stAccT').textContent=t.reviewed?Math.round(t.correct/t.reviewed*100)+'%':'–';
+  const all=Object.values(S.log).reduce((a,d)=>a+d.reviewed,0);
+  $('stAll').textContent=all;
+  $('stStreak').textContent=streak();
+  $('stNew').textContent=S.cards.filter(c=>stateOf(c)==='new').length;
+  $('stLearn').textContent=S.cards.filter(c=>stateOf(c)==='learning').length;
+  $('stRev').textContent=S.cards.filter(c=>stateOf(c)==='review').length;
+  $('stKnown').textContent=S.cards.filter(c=>stateOf(c)==='known').length;
+  const markedN=S.cards.filter(c=>c.known).length;
+  $('stMarked').textContent=markedN
+    ? markedN+(markedN>1?' words are':' word is')+' marked as known and stay out of practice. '+
+      'Find them under Words → Marked as known to put any back.'
+    : 'Nothing marked as known yet. Use the ✓ button in the Words tab, or "I know this one" while practising.';
+  $('gtNew').textContent=S.drills.filter(d=>stateOf(d)==='new').length;
+  $('gtLearn').textContent=S.drills.filter(d=>stateOf(d)==='learning').length;
+  $('gtRev').textContent=S.drills.filter(d=>stateOf(d)==='review').length;
+  $('gtKnown').textContent=S.drills.filter(d=>stateOf(d)==='known').length;
+
+  const days=[];
+  for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d); }
+  const max=Math.max(1,...days.map(d=>(S.log[dayKey(d)]||{}).reviewed||0));
+  $('daysChart').innerHTML=days.map(function(d){
+    const n=(S.log[dayKey(d)]||{}).reviewed||0;
+    const h=Math.round(n/max*100);
+    return '<div class="day" title="'+dayKey(d)+': '+n+' reviews">'+
+      '<div class="col'+(n?'':' zero')+'" style="height:'+(n?Math.max(4,h):2)+'%"></div>'+
+      '<div class="lbl">'+d.getDate()+'</div></div>';
+  }).join('');
+
+  const hard=S.cards.filter(c=>(c.lapses||0)>0)
+    .sort((a,b)=>(b.lapses-a.lapses)||((a.correct/Math.max(1,a.seen))-(b.correct/Math.max(1,b.seen))))
+    .slice(0,15);
+  $('hardRows').innerHTML=hard.map(c=>'<tr><td class="id-word">'+esc(c.term)+'</td><td>'+esc(c.en)+'</td>'+
+    '<td>'+c.lapses+'×</td><td>'+(c.seen?Math.round(c.correct/c.seen*100)+'%':'–')+'</td></tr>').join('')
+    ||'<tr><td colspan="4" class="muted">No misses yet.</td></tr>';
+}
+
+/* =====================================================================
+   Data
+   ===================================================================== */
+function exportJson(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bahasa-trainer-'+dayKey()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importJson(file){
+  const r=new FileReader();
+  r.onload=function(){
+    try{
+      const o=JSON.parse(r.result);
+      if(!o||!Array.isArray(o.cards)) throw new Error('not a Bahasa Trainer backup');
+      if(!confirm('Replace everything currently in this browser with the backup ('+o.cards.length+' words)?')) return;
+      S=Object.assign(defaults(),o);
+      S.settings=Object.assign(defaults().settings,o.settings||{});
+      if(!S.seeded) seed();
+      if(!S.grammarSeeded) seedGrammar();
+      save(); session=null; route('home');
+      alert('Restored '+S.cards.length+' words and '+S.drills.length+' grammar drills.');
+    }catch(e){ alert('Could not read that file: '+e.message); }
+  };
+  r.readAsText(file);
+}
+
+/* =====================================================================
+   Wiring
+   ===================================================================== */
+
+/* =====================================================================
+   Grammar: seeding, lessons, drills
+   ===================================================================== */
+let curTokens=[],placed=[],curLesson=null,editLesson=null;
+
+function newDrill(lesson,s,a,t,o){
+  return {id:'d'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),
+    kind:'grammar',lesson:lesson,s:s,a:a||'',t:t||'',o:o||'',
+    ease:2.5,interval:0,due:Date.now(),reps:0,lapses:0,state:'new',seen:0,correct:0,created:Date.now()};
+}
+function seedGrammar(){
+  let added=0;
+  GRAMMAR.forEach(function(L){
+    if(!S.lessons.some(x=>x.id===L.id)){
+      S.lessons.push({id:L.id,title:L.t,level:L.lvl,builtin:true,
+        body:L.body.slice(),ex:L.ex.map(e=>e.slice())});
+    }
+    L.dr.forEach(function(d){
+      if(!S.drills.some(x=>x.lesson===L.id&&x.s===d[0]&&x.a===d[1])){
+        S.drills.push(newDrill(L.id,d[0],d[1],d[2],d[3])); added++;
+      }
+    });
+  });
+  S.grammarSeeded=true; save(); return added;
+}
+function lessonOf(d){ return S.lessons.find(x=>x.id===d.lesson)||null; }
+function drillType(d){
+  if(d.o&&d.o.trim()) return 'gchoice';
+  if(d.s.indexOf('___')>=0) return 'gap';
+  return 'order';
+}
+function solutionSentence(d){
+  if(drillType(d)==='order') return d.s;
+  const a=(d.a||'').split('/')[0].trim();
+  return d.s.replace('___',a);
+}
+function gapHtml(s){
+  return esc(s).replace('___','<span class="gap">?</span>');
+}
+function itemFront(x){ return x.kind==='grammar'?solutionSentence(x):x.term; }
+function itemBack(x){ return x.kind==='grammar'?(x.t||''):x.en; }
+function speakTextOf(x){ return x.kind==='grammar'?solutionSentence(x):x.term; }
+
+function poolItems(){
+  const sc=S.settings.scope||'both';
+  let out=[];
+  if(sc!=='grammar') out=out.concat(poolCards());
+  if(sc!=='vocab') out=out.concat(S.drills);
+  return out;
+}
+
+/* ---------- unified feedback ---------- */
+function feedbackHtml(ok,title,item,userText){
+  const cls=ok?'ok':'no';
+  let inner='<div class="verdict '+cls+'">'+title+'</div>';
+  if(item.kind==='grammar'){
+    const full=solutionSentence(item);
+    inner+='<div class="reveal">'+esc(full)+' '+speakBtn(full)+'</div>';
+    if(item.t) inner+='<div class="small muted">'+esc(item.t)+'</div>';
+    if(userText) inner+='<div class="small" style="margin-top:6px">You wrote: <b>'+esc(userText)+'</b></div>';
+    const L=lessonOf(item);
+    if(L) inner+='<div class="example">from <b>'+esc(L.title)+'</b></div>';
+  }else{
+    inner+='<div class="reveal">'+esc(item.term)+' '+speakBtn(item.term)+'</div>';
+    inner+='<div class="small muted">'+esc(item.en)+'</div>';
+    if(userText) inner+='<div class="small" style="margin-top:6px">You wrote: <b>'+esc(userText)+'</b></div>';
+    inner+=exampleBlock(item);
+  }
+  return '<div class="feedback '+cls+'">'+inner+'</div>';
+}
+
+/* ---------- word-order tokens ---------- */
+function tokenize(s){
+  return s.replace(/[.!?,;:]/g,'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+}
+function shuffleTokens(s){
+  const t=tokenize(s);
+  if(t.length<3) return t;
+  let out=shuffle(t.slice());
+  for(let i=0;i<6&&out.join(' ')===t.join(' ');i++) out=shuffle(t.slice());
+  return out;
+}
+function renderSlot(){
+  const slot=$('slot'); if(!slot) return;
+  slot.innerHTML=placed.map((i,k)=>'<button class="tok" data-slot="'+k+'">'+esc(curTokens[i])+'</button>').join('');
+  document.querySelectorAll('#tokBank .tok').forEach(function(b,i){
+    b.classList.toggle('used',placed.indexOf(i)>=0);
+  });
+}
+function tapToken(i){ if(answered||placed.indexOf(i)>=0) return; placed.push(i); renderSlot(); }
+function untapToken(k){ if(answered) return; placed.splice(k,1); renderSlot(); }
+
+/* ---------- drill rendering ---------- */
+const DRILL_LABEL={gap:'Fill the gap',gchoice:'Choose the right word',order:'Put it in order'};
+function drawDrill(){
+  const d=cur,ty=curMode,L=lessonOf(d);
+  const meta='<div class="cardmeta"><span class="pill">'+DRILL_LABEL[ty]+'</span>'+
+    '<span class="pill ghost">'+esc(L?L.title:'Grammar')+'</span>'+
+    '<span class="pill ghost">'+stateLabel(d)+'</span></div>';
+  let body='';
+  if(ty==='order'){
+    curTokens=shuffleTokens(d.s); placed=[];
+    body='<div class="ask">Build the Indonesian sentence</div>'+
+      '<div class="prompt sentence">'+esc(d.t)+'</div>'+
+      '<div class="answers"><div class="slot" id="slot" data-ph="tap the words in order"></div>'+
+      '<div class="tokens" id="tokBank">'+
+      curTokens.map((w,i)=>'<button class="tok" data-tok="'+i+'">'+esc(w)+'</button>').join('')+
+      '</div><div class="row" style="margin-top:14px">'+
+      '<button class="btn primary" id="btnCheck">Check</button>'+
+      '<button class="btn ghost" id="btnClear">Clear</button></div></div>';
+    hint('Tap a word to place it, tap it again in the line to take it back');
+  }else if(ty==='gchoice'){
+    const opts=d.o.split('/').map(x=>x.trim()).filter(Boolean);
+    const right=alts(d.a);
+    curOpts=shuffle(opts.slice()).map(x=>({text:x,ok:right.indexOf(norm(x))>=0}));
+    body='<div class="ask">Which one fits?</div>'+
+      '<div class="prompt sentence">'+gapHtml(d.s)+'</div>'+
+      (d.t?'<div class="sub">'+esc(d.t)+'</div>':'')+
+      '<div class="answers"><div class="opts" id="optArea">'+
+      curOpts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span>'+esc(o.text)+'</span></button>').join('')+
+      '</div></div>';
+    hint('<kbd>1</kbd>&ndash;<kbd>4</kbd> to answer');
+  }else{
+    body='<div class="ask">Fill the gap</div>'+
+      '<div class="prompt sentence">'+gapHtml(d.s)+'</div>'+
+      (d.t?'<div class="sub">'+esc(d.t)+'</div>':'')+
+      '<div class="answers"><div class="typewrap">'+
+      '<input type="text" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing word...">'+
+      '<button class="btn primary" id="btnCheck">Check</button></div></div>';
+    hint('<kbd>Enter</kbd> to check');
+  }
+  $('qcard').innerHTML=meta+body;
+  const ti=$('typeIn'); if(ti) ti.focus();
+}
+/* the sentence being built: a grammar drill carries its own, a word card uses its example */
+function orderTarget(x){ return x.kind==='grammar'?x.s:(x.ex||''); }
+function submitOrder(){
+  if(answered) return;
+  const got=placed.map(i=>curTokens[i]).join(' ');
+  if(!got.trim()) return;
+  answered=true;
+  const want=orderTarget(cur);
+  const ok=norm(got)===norm(want);
+  suggested=ok?2:0;
+  document.querySelectorAll('#tokBank .tok').forEach(b=>b.classList.add('used'));
+  const cb=$('btnCheck'); if(cb) cb.disabled=true;
+  const cl=$('btnClear'); if(cl) cl.disabled=true;
+  const fb=document.createElement('div');
+  fb.innerHTML=feedbackHtml(ok,ok?'Correct!':'Not quite',cur,ok?'':got)+grades(suggested);
+  $('qcard').appendChild(fb);
+  if(ok&&S.settings.tts) speak(want);
+  hint('<b>Next</b> or <kbd>Enter</kbd> to continue &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> to override');
+}
+
+/* ---------- mini markup for lesson text ---------- */
+function inl(s){
+  return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+}
+function mdBlocks(lines){
+  let out='',ul=false,tbl=false;
+  function closeUl(){ if(ul){ out+='</ul>'; ul=false; } }
+  function closeTbl(){ if(tbl){ out+='</tbody></table>'; tbl=false; } }
+  (lines||[]).forEach(function(raw){
+    const s=String(raw==null?'':raw);
+    if(/^##\s+/.test(s)){ closeUl(); closeTbl(); out+='<h4>'+inl(s.replace(/^##\s+/,''))+'</h4>'; }
+    else if(/^-\s+/.test(s)){ closeTbl(); if(!ul){ out+='<ul>'; ul=true; } out+='<li>'+inl(s.replace(/^-\s+/,''))+'</li>'; }
+    else if(/^\|/.test(s)){
+      closeUl(); if(!tbl){ out+='<table><tbody>'; tbl=true; }
+      out+='<tr>'+s.replace(/^\|\s*/,'').split(/\s*\|\s*/).map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>';
+    }
+    else { closeUl(); closeTbl(); if(s.trim()) out+='<p>'+inl(s)+'</p>'; }
+  });
+  closeUl(); closeTbl();
+  return out;
+}
+
+/* ---------- grammar views ---------- */
+/* =====================================================================
+   Learn before you drill: a lesson's drills only enter the daily queue
+   once you have marked the rule as read.
+   ===================================================================== */
+function lessonRead(d){
+  const L=lessonOf(d);
+  return !!(L&&L.read);
+}
+function sessionPool(){
+  return poolItems().filter(function(x){
+    if(x.known) return false;                                  /* you told us you know it */
+    return !(x.kind==='grammar'&&!x.reps&&!lessonRead(x));      /* lesson not read yet */
+  });
+}
+function toggleKnown(id){
+  const c=byId(id); if(!c) return;
+  if(c.known) delete c.known; else c.known=true;
+  save();
+}
+function markKnownCurrent(){
+  if(!cur||cur.kind==='grammar') return;
+  const id=cur.id;
+  cur.known=true; save();
+  if(session){
+    session.queue=session.queue.filter(x=>x!==id);
+    session.done.add(id);
+    answered=false;
+    nextCard();
+  }
+}
+function unreadLessons(){
+  return S.lessons.filter(L=>!L.read&&S.drills.some(d=>d.lesson===L.id));
+}
+function markLearned(id,flag){
+  const L=S.lessons.find(x=>x.id===id);
+  if(!L) return;
+  if(flag) L.read=Date.now(); else delete L.read;
+  save();
+  renderLesson(id);
+}
+function explainEmpty(){
+  const waiting=unreadLessons();
+  const why=$('sessNoneWhy'), go=$('btnGoLearn');
+  if(!why||!go) return;
+  if(waiting.length&&S.settings.scope!=='vocab'){
+    why.innerHTML=waiting.length+' grammar lesson'+(waiting.length>1?'s are':' is')+
+      ' still waiting to be read. Drills join your queue once you have learned the rule.';
+    go.textContent='Read: '+waiting[0].title;
+    go.dataset.lesson=waiting[0].id;
+    go.classList.remove('hidden');
+  }else{
+    why.textContent=S.settings.scope==='grammar'
+      ? 'Everything you have learned so far is up to date.':'';
+    go.classList.add('hidden');
+  }
+}
+function renderGrammarList(){
+  const learned=S.lessons.filter(L=>L.read).length;
+  const queued=S.drills.filter(d=>lessonRead(d)).length;
+  const gDue=S.drills.filter(d=>d.reps>0&&isDue(d)).length;
+  $('gSummary').textContent=learned+' of '+S.lessons.length+' lessons learned · '+
+    queued+' of '+S.drills.length+' drills in your queue · '+gDue+' due';
+  const next=unreadLessons()[0];
+  $('btnNextLesson').classList.toggle('hidden',!next);
+  if(next) $('btnNextLesson').dataset.lesson=next.id;
+  const order=[],groups={};
+  S.lessons.forEach(function(L){
+    const g=L.level||'Other';
+    if(!groups[g]){ groups[g]=[]; order.push(g); }
+    groups[g].push(L);
+  });
+  let html='',n=0;
+  order.forEach(function(g){
+    html+='<div class="lgroup">'+esc(g)+'</div><div class="lessons">';
+    groups[g].forEach(function(L){
+      const ds=S.drills.filter(d=>d.lesson===L.id);
+      const solid=ds.filter(d=>d.interval>=1).length;
+      const due=ds.filter(d=>d.reps>0&&isDue(d)).length;
+      n++;
+      const sub=L.read
+        ? ds.length+' drills'+(due?' &middot; '+due+' due':'')
+        : '<span class="todo">read the rule first</span> &middot; '+ds.length+' drills waiting';
+      html+='<button class="lesson'+(L.read&&ds.length&&solid===ds.length?' done':'')+
+        (L.read?'':' unread')+'" data-lesson="'+esc(L.id)+'">'+
+        '<span class="no">'+(L.read?n:'&middot;')+'</span>'+
+        '<span class="ttl"><b>'+esc(L.title)+'</b><span>'+sub+
+        (L.builtin?'':' &middot; yours')+'</span></span>'+
+        '<span class="prog">'+(L.read&&ds.length?Math.round(solid/ds.length*100)+'%':'')+
+        '</span></button>';
+    });
+    html+='</div>';
+  });
+  $('lessonList').innerHTML=html||'<div class="empty">No lessons yet.</div>';
+}
+
+function renderLesson(id){
+  const L=S.lessons.find(x=>x.id===id);
+  if(!L){ route('grammar'); return; }
+  curLesson=id;
+  $('lTitle').textContent=L.title;
+  $('lLevel').textContent=L.level||'';
+  $('lBody').innerHTML=mdBlocks(L.body);
+  $('lEx').innerHTML=(L.ex||[]).filter(e=>e[0]).map(e=>
+    '<div class="exrow"><span class="idn">'+esc(e[0])+' '+speakBtn(e[0])+'</span>'+
+    '<span class="eng">'+esc(e[1]||'')+'</span></div>').join('')||'<div class="muted small">No examples yet.</div>';
+  const ds=S.drills.filter(d=>d.lesson===id);
+  const due=ds.filter(d=>d.reps>0&&isDue(d)).length, fresh=ds.filter(d=>!d.reps).length;
+  $('lDrillInfo').textContent=ds.length+' drills · '+fresh+' new · '+due+' due';
+  $('btnPracticeLesson').disabled=!ds.length;
+  $('learnBox').classList.toggle('done',!!L.read);
+  $('learnTitle').innerHTML=L.read
+    ? '<span class="readmark">&#10003; Learned</span>'
+    : 'Read the rule first';
+  $('learnSub').textContent=L.read
+    ? 'Marked as learned on '+new Date(L.read).toLocaleDateString()+
+      '. Its drills are part of your daily practice.'
+    : 'Work through the explanation and the examples above. When the rule makes sense, add its '+
+      ds.length+' drills to your daily practice.';
+  $('btnMarkLearned').textContent=L.read?'Mark as not learned':'Got it — add the drills';
+  $('btnMarkLearned').className=L.read?'btn':'btn primary';
+  $('btnMarkLearned').dataset.lesson=L.id;
+  $('btnMarkLearned').dataset.flag=L.read?'0':'1';
+  route('lesson');
+}
+function openLessonEditor(id){
+  editLesson=id||null;
+  const L=id?S.lessons.find(x=>x.id===id):null;
+  $('leTitle').textContent=L?'Edit lesson':'New lesson';
+  $('leName').value=L?L.title:'';
+  $('leLevel').value=L?(L.level||''):'';
+  $('leBody').value=L?(L.body||[]).join('\n'):'';
+  $('leEx').value=L?(L.ex||[]).map(e=>e[0]+' | '+(e[1]||'')).join('\n'):'';
+  $('leDrills').value=L?S.drills.filter(d=>d.lesson===L.id)
+    .map(d=>[d.s,d.a,d.t,d.o].join(' | ').replace(/(\s*\|\s*)+$/,'')).join('\n'):'';
+  $('btnDeleteLesson').classList.toggle('hidden',!(L&&!L.builtin));
+  $('leMsg').textContent='';
+  route('lessonedit');
+}
+function saveLesson(){
+  const title=$('leName').value.trim();
+  if(!title){ $('leMsg').textContent='A title is required.'; return; }
+  let L=editLesson?S.lessons.find(x=>x.id===editLesson):null;
+  if(!L){ L={id:'u'+Date.now().toString(36),builtin:false}; S.lessons.push(L); }
+  L.title=title;
+  L.level=$('leLevel').value.trim()||'My lessons';
+  L.body=$('leBody').value.split(/\r?\n/);
+  L.ex=$('leEx').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(function(l){
+    const p=l.split('|').map(x=>x.trim());
+    return [p[0]||'',p[1]||''];
+  });
+  const old=S.drills.filter(d=>d.lesson===L.id), keep=[];
+  $('leDrills').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(function(l){
+    const p=l.split('|').map(x=>x.trim());
+    const s=p[0]||'',a=p[1]||'',t=p[2]||'',o=p[3]||'';
+    if(!s) return;
+    const prev=old.find(d=>d.s===s&&d.a===a&&keep.indexOf(d)<0);
+    if(prev){ prev.t=t; prev.o=o; keep.push(prev); }
+    else keep.push(newDrill(L.id,s,a,t,o));
+  });
+  S.drills=S.drills.filter(d=>d.lesson!==L.id).concat(keep);
+  editLesson=L.id;
+  save();
+  renderLesson(L.id);
+}
+function deleteLesson(){
+  const L=editLesson?S.lessons.find(x=>x.id===editLesson):null;
+  if(!L||L.builtin) return;
+  if(!confirm('Delete the lesson "'+L.title+'" and its drills?')) return;
+  S.lessons=S.lessons.filter(x=>x.id!==L.id);
+  S.drills=S.drills.filter(d=>d.lesson!==L.id);
+  editLesson=null; save(); route('grammar');
+}
+
+/* Offline support. Only registers in a secure context (https, or localhost),
+   so this is a no-op when the file is opened directly or served over plain
+   http on the LAN — exactly as before in both cases. */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  S=load();
+  if(!S.seeded) seed();
+  if(!S.grammarSeeded) seedGrammar();
+  if(window.speechSynthesis) speechSynthesis.getVoices();
+
+  $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab'); if(b) route(b.dataset.view);});
+  document.body.addEventListener('click',e=>{const b=e.target.closest('[data-goto]'); if(b) route(b.dataset.goto);});
+
+  $('modeChips').addEventListener('click',function(e){
+    const b=e.target.closest('.chip'); if(!b) return;
+    S.settings.mode=b.dataset.mode; save(); renderHome();
+  });
+  $('deckChips').addEventListener('click',function(e){
+    const b=e.target.closest('.chip'); if(!b) return;
+    const d=b.dataset.deck;
+    if(!d) S.settings.decks=[];
+    else{
+      const ds=selectedDecks(), i=ds.indexOf(d);
+      if(i>=0) ds.splice(i,1); else ds.push(d);
+      S.settings.decks=ds;
+    }
+    save(); renderHome();
+  });
+  $('setSize').addEventListener('change',e=>{S.settings.sessionSize=Math.max(5,Math.min(200,+e.target.value||20));save();renderHome();});
+  $('setNew').addEventListener('change',e=>{S.settings.newPerSession=Math.max(0,Math.min(50,+e.target.value||0));save();renderHome();});
+  $('setTts').addEventListener('change',e=>{S.settings.tts=e.target.checked;save();});
+
+  $('btnStart').addEventListener('click',function(){ session=null; startSession(true); route('practice'); });
+  $('btnForce').addEventListener('click',()=>startSession(true));
+  $('btnAgain').addEventListener('click',()=>startSession(true));
+  $('btnQuit').addEventListener('click',endSession);
+
+  $('qcard').addEventListener('click',function(e){
+    const sp=e.target.closest('[data-speak]'); if(sp){ speak(sp.dataset.speak); return; }
+    if(e.target.closest('#btnReveal')){ reveal(); return; }
+    if(e.target.closest('#btnKnown')){ markKnownCurrent(); return; }
+    const g=e.target.closest('[data-q]'); if(g){ applyGrade(+g.dataset.q); return; }
+    const o=e.target.closest('.opt'); if(o&&!answered){ pickOpt(+o.dataset.i); return; }
+    if(e.target.closest('#btnCheck')){ if(curMode==='order') submitOrder(); else submitTyped(); return; }
+    if(e.target.closest('#btnClear')){ placed=[]; renderSlot(); return; }
+    const sl=e.target.closest('[data-slot]'); if(sl){ untapToken(+sl.dataset.slot); return; }
+    const tk=e.target.closest('[data-tok]'); if(tk){ tapToken(+tk.dataset.tok); return; }
+  });
+  document.addEventListener('keydown',function(e){
+    if(currentView!=='practice'||!session||!cur) return;
+    if(e.key==='Enter'){
+      if(!answered){
+        if(curMode==='type'||curMode==='cloze'||curMode==='gap'){ e.preventDefault(); submitTyped(); }
+        else if(curMode==='order'){ e.preventDefault(); submitOrder(); }
+        else if(curMode==='flash'){ e.preventDefault(); reveal(); }
+      }else{ e.preventDefault(); applyGrade(suggested==null?2:suggested); }
+      return;
+    }
+    if(e.key===' '&&curMode==='flash'&&!answered){ e.preventDefault(); reveal(); return; }
+    if(/^[1-4]$/.test(e.key)){
+      if(!answered&&(curMode==='choice'||curMode==='gchoice')){ e.preventDefault(); pickOpt(+e.key-1); }
+      else if(answered){ e.preventDefault(); applyGrade(+e.key-1); }
+    }
+  });
+
+  ['q','fDeck','fState'].forEach(id=>$(id).addEventListener('input',renderWords));
+  $('fState').addEventListener('change',renderWords);
+  $('wordRows').addEventListener('click',function(e){
+    const kn=e.target.closest('[data-known]');
+    if(kn){ toggleKnown(kn.dataset.known); renderWords(); renderHome(); return; }
+    const del=e.target.closest('[data-del]');
+    if(del){
+      const c=byId(del.dataset.del);
+      if(c&&confirm('Delete "'+c.term+'"?')){
+        S.cards=S.cards.filter(x=>x.id!==c.id); save(); renderWords(); renderHome();
+      }
+      return;
+    }
+    const tr=e.target.closest('tr[data-id]'); if(tr) startEdit(tr.dataset.id);
+  });
+
+  $('btnSaveWord').addEventListener('click',saveWord);
+  $('btnCancelEdit').addEventListener('click',cancelEdit);
+  $('fEn').addEventListener('keydown',e=>{if(e.key==='Enter') saveWord();});
+  $('fTerm').addEventListener('keydown',e=>{if(e.key==='Enter') $('fEn').focus();});
+  $('btnImportBulk').addEventListener('click',importBulk);
+
+  $('btnExport').addEventListener('click',exportJson);
+  $('btnImportFile').addEventListener('click',()=>$('fileIn').click());
+  $('fileIn').addEventListener('change',e=>{ if(e.target.files[0]) importJson(e.target.files[0]); e.target.value=''; });
+  $('btnReseed').addEventListener('click',function(){
+    const n=seed()+seedGrammar();
+    alert(n?'Added '+n+' missing starter items.':'All starter content is already in your collection.');
+    fillDeckSelects(); renderHome();
+  });
+  $('btnResetProg').addEventListener('click',function(){
+    if(!confirm('Set every word back to new? Your words stay, all scheduling and history is cleared.')) return;
+    S.cards.concat(S.drills).forEach(function(c){
+      c.ease=2.5;c.interval=0;c.due=Date.now();c.reps=0;c.lapses=0;c.state='new';c.seen=0;c.correct=0;
+    });
+    S.log={}; save(); session=null; route('home');
+  });
+  $('btnWipe').addEventListener('click',function(){
+    if(!confirm('Delete every word and all progress? This cannot be undone.')) return;
+    if(!confirm('Really delete everything?')) return;
+    localStorage.removeItem(KEY); S=defaults(); seed(); seedGrammar(); session=null; route('home');
+  });
+
+  $('scopeChips').addEventListener('click',function(e){
+    const b=e.target.closest('.chip'); if(!b) return;
+    S.settings.scope=b.dataset.scope; save(); renderHome();
+  });
+  $('lessonList').addEventListener('click',function(e){
+    const b=e.target.closest('[data-lesson]'); if(b) renderLesson(b.dataset.lesson);
+  });
+  $('btnNewLesson').addEventListener('click',()=>openLessonEditor(null));
+  $('btnNextLesson').addEventListener('click',function(){ renderLesson(this.dataset.lesson); });
+  $('btnGoLearn').addEventListener('click',function(){ renderLesson(this.dataset.lesson); });
+  $('btnMarkLearned').addEventListener('click',function(){
+    markLearned(this.dataset.lesson,this.dataset.flag==='1');
+  });
+  $('btnEditLesson').addEventListener('click',()=>openLessonEditor(curLesson));
+  $('btnSaveLesson').addEventListener('click',saveLesson);
+  $('btnDeleteLesson').addEventListener('click',deleteLesson);
+  $('btnPracticeLesson').addEventListener('click',function(){
+    const ids=S.drills.filter(d=>d.lesson===curLesson).map(d=>d.id);
+    if(!ids.length) return;
+    session=null; startSession(true,ids); route('practice');
+  });
+  $('btnGrammarDrill').addEventListener('click',function(){
+    S.settings.scope='grammar'; save();
+    session=null; startSession(true); route('practice');
+  });
+  ['lBody','lEx'].forEach(function(id){
+    $(id).addEventListener('click',function(e){
+      const sp=e.target.closest('[data-speak]'); if(sp) speak(sp.dataset.speak);
+    });
+  });
+
+  fillDeckSelects();
+  route('home');
+});
+</script>
+</body>
+</html>

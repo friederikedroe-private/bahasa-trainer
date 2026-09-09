@@ -1,0 +1,9 @@
+# Backup exports contain your actual progress. Never commit them — this repo is
+# private but its GitHub Pages site is public.
+bahasa-trainer-*.json
+
+# Windows / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.bak
