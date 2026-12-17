@@ -209,38 +209,43 @@ whole reason hosting is needed: over `http://192.168.178.30:8080` the browser re
 one, so the LAN setup can never work offline. The registration in `index.html` is wrapped in a
 `.catch`, so opening the file directly or over the LAN behaves exactly as it always did.
 
-### Publishing it
+### Where it is published
 
-```powershell
-cd "C:\Users\friederike.droegemue\Documents\bahasa-trainer"
-git init -b main
-git add .
-git commit -m "Bahasa Trainer"
-gh repo create thermondo/bahasa-trainer --private --source=. --remote=origin --push
-gh api -X POST repos/thermondo/bahasa-trainer/pages -f "source[branch]=main" -f "source[path]=/"
+The repo is **`friederikedroe-private/bahasa-trainer`** (public — GitHub Pages on the free plan
+needs a public repo), published with GitHub Pages from `main`, folder `/`:
+
+**`https://friederikedroe-private.github.io/bahasa-trainer/`**
+
+Everyone with the URL can see the app and the code, but not your progress: `.gitignore` keeps
+`bahasa-trainer-*.json` backups — which hold your actual progress — out of the repo.
+
+(History: until December 2026 it lived in a company GitHub org at a different address. That
+address was a separate origin, so progress was moved across with a Data-tab backup.)
+
+To get the code on a new machine:
+
 ```
-
-Give it a minute, then the site is at **`https://thermondo.github.io/bahasa-trainer/`**.
-
-Note what is and is not private: the **repository** is private, but on GitHub's Team plan the
-**published site is public to anyone with the URL**. Access-controlled Pages is an Enterprise
-Cloud feature. `.gitignore` keeps `bahasa-trainer-*.json` backups — which hold your actual
-progress — out of the repo.
+git clone https://github.com/friederikedroe-private/bahasa-trainer.git
+```
 
 ### On the phone
 
-1. Open `https://thermondo.github.io/bahasa-trainer/` in Chrome.
-2. ⋮ menu → **Install app** (or *Add to Home screen*). You get the flag icon, and it opens
-   without browser chrome.
+1. Open `https://friederikedroe-private.github.io/bahasa-trainer/` in Chrome.
+2. ⋮ menu → **Install app** (or *Add to Home screen* → **Install**, not *Create shortcut*).
+   You get the flag icon, and it opens without browser chrome. If the option is missing, reload
+   once and wait a few seconds — Chrome only offers it after the service worker has started.
 3. **Data → Re-add missing starter words** — this address is a fresh store.
 4. Turn on flight mode and open it again. It works.
 
 ### Updating it
 
-```powershell
-cd "C:\Users\friederike.droegemue\Documents\bahasa-trainer"
+From the folder you cloned:
+
+```
 git add -A; git commit -m "what changed"; git push
 ```
+
+Pages rebuilds in about a minute.
 
 The phone picks it up on its next online launch. **Your progress and streak are untouched by an
 update** — they live in `localStorage` under `bahasaTrainer.v1`, keyed to the address, and the
@@ -252,13 +257,20 @@ there is signal, precisely so an update can never leave you looking at a stale c
 Still works, and still the quickest loop while editing. Serve the folder from the laptop and open
 it on the phone — both on the same Wi-Fi:
 
-```powershell
-cd "C:\Users\friederike.droegemue\Documents\bahasa-trainer"; node serve.js
+From the folder you cloned (needs Node.js):
+
+```
+node serve.js
 ```
 
 It prints the address to type on the phone (something like `http://192.168.178.30:8080`).
 Windows may ask to allow Node through the firewall the first time — say yes for *private*
 networks. `Ctrl+C` stops it.
+
+If the phone can't reach it, the firewall is the usual cause. On Windows, a firewall prompt that
+was dismissed leaves an inbound **Block** rule for `node.exe` behind — Block beats Allow, and
+Windows never asks again. Delete those rules (Windows Defender Firewall → Inbound Rules), then allow
+`node.exe` on TCP 8080 for your home network.
 
 Edit `index.html`, save, pull-to-refresh on the phone: the change is there. The server sends
 `no-store`, so the phone never shows you a stale copy.
@@ -288,3 +300,53 @@ That also means it is tied to this browser profile on this machine.
 - The file is self-contained, so you can copy `index.html` to another machine; the *starter words
   and lessons* travel with the file, but your *own additions and progress* do not — use a backup
   export for those.
+
+## For whoever edits the code next (you, or an AI assistant)
+
+These notes cover what isn't obvious from reading `index.html`. Hand this section to an AI
+assistant before asking it to change anything.
+
+**Shape of the app.** Everything is in `index.html`: markup, styles, the `STARTER` array (words
+and grammar lessons) and all the logic. It makes no external requests. Because it is one large
+file, make changes with exact-match edits, or a small script that checks its anchor text exists
+exactly once, rather than rewriting the file.
+
+**Field names that are easy to get wrong:**
+- Scheduling (SM-2 style) uses `ease` and `interval`, not `ef`.
+- The "read the lesson before its drills enter the queue" flag is `lesson.read`, not `learned`.
+- The "words only" value of *What to practise* is `vocab`.
+- Progress lives in `localStorage` under `bahasaTrainer.v1`.
+
+**Two rules every new starter word and drill must follow** (both broke once and were only caught
+by checking):
+1. A word's example sentence must **contain the word itself**, or sentence-gap mode shows a
+   sentence with no blank.
+2. A multiple-choice grammar drill (`gchoice`) must **include its own answer among the options**,
+   or it can't be answered.
+
+**Duplicates.** `seed()` skips a word only if the same term already exists *in the same deck*,
+so one term in two decks becomes two cards. Check new terms against the whole `STARTER` array.
+Seeding is otherwise idempotent: re-running it (Data → Re-add missing starter words) never
+duplicates or resets anything. That also makes it the way to promote words added on the phone
+into the app for good: add them to `STARTER`, push, then press Re-add on each device.
+
+**Practice modes are named by strings:** `flash`, `choice`, `type`, `cloze`, `order`. Adding a
+mode means touching five places: the `data-mode` chips, `MODE_LABEL`, `pickMode`, a branch in
+`drawCard`, and the logic deciding when it is allowed. `order` (Build the sentence) is shared by
+grammar drills and word cards: `orderTarget(x)` returns `x.s` for a drill and `x.ex` for a card,
+and `canBuild(c)` only allows it when the example has 3+ words (`shuffleTokens` won't shuffle
+fewer).
+
+**Testing.** Check changes by running the app headlessly, not just by eye. `jsdom` or
+`playwright-core` (`npm install` either one in a scratch folder) can load `index.html`, click
+through a session and check the result. When testing anything random (mixed-mode choice,
+shuffling), replace `Math.random` with a fixed function rather than sampling many runs, because
+sampling gives flaky results.
+
+**Service worker caveats.** The worker only registers over `https://` or `localhost`. Opening the
+file directly (`file://`) exposes `navigator.serviceWorker` in Chrome, but `register()` fails
+because the origin is `null`. The `.catch` in `index.html` keeps that silent. If you change the
+icons or the manifest, bump `CACHE_VERSION` in `sw.js`.
+
+**Backups.** The Data-tab JSON is the only way to move progress between devices or addresses,
+and restoring **replaces** everything. It does not merge.
